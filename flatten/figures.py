@@ -1,3 +1,4 @@
+# From Flatten Your State by Brian Busch, https://github.com/buschbrian/flatten-your-state (MIT License). If you reuse this, keep this line and credit the source.
 """Measure every system on a 1 km grid, check it, and write output/<state>/figures.json."""
 from collections import Counter
 import json

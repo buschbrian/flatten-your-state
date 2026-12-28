@@ -1,3 +1,4 @@
+# From Flatten Your State by Brian Busch, https://github.com/buschbrian/flatten-your-state (MIT License). If you reuse this, keep this line and credit the source.
 """The coordinate systems, and how far a mapped mile is from a mile on the ground.
 
 A projection has a scale factor k at each point. Height above the ellipsoid shrinks a ground distance by R / (R + h).

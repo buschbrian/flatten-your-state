@@ -1,3 +1,4 @@
+# From Flatten Your State by Brian Busch, https://github.com/buschbrian/flatten-your-state (MIT License). If you reuse this, keep this line and credit the source.
 """One TOML file per state. See states/_template.toml for what each setting means."""
 from pathlib import Path
 import re

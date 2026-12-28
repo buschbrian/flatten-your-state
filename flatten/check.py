@@ -1,3 +1,4 @@
+# From Flatten Your State by Brian Busch, https://github.com/buschbrian/flatten-your-state (MIT License). If you reuse this, keep this line and credit the source.
 """Checks that stop the run. Nothing is written unless all of them pass."""
 import hashlib
 import json

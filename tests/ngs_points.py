@@ -1,3 +1,4 @@
+# From Flatten Your State by Brian Busch, https://github.com/buschbrian/flatten-your-state (MIT License). If you reuse this, keep this line and credit the source.
 # zone, longitude, latitude, easting (m), northing (m), point scale factor
 POINTS = [
   ({'ZoneCode': '491001', 'ProjAbrv': 'TM', 'Lat0_deg': 39.3, 'Lon0_W_deg': -113.2, 'ProjScale': 1.000195, 'SkewAz_deg': None, 'FalseE_m': 190500, 'FalseN_m': 0}, -114.0375, 40.7375, 119743.797, 159981.429, 1.000256584),
