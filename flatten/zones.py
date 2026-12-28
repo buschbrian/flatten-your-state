@@ -5,6 +5,7 @@ Their product is the combined factor. (combined factor - 1) x 5280 is feet per m
 """
 import json
 import re
+import unicodedata
 
 import geopandas as gpd
 import numpy as np
@@ -19,6 +20,7 @@ from .settings import Stop
 
 A, F = 6378137.0, 1 / 298.257222101
 E2 = F * (2 - F)
+SLIVER = 1000  # m, the widest gap between a county line and the NGS outline that is filled
 LABELS = {"utm": "UTM", "spc83": "State Plane 1983", "state": "2022 statewide", "complete": "2022 regional", "partial": "2022 low-distortion"}
 KINDS = {"TM": "Transverse Mercator", "LC1": "Lambert conformal conic", "OMC": "Oblique Mercator"}
 
@@ -80,39 +82,60 @@ def read(folder, name, crs):
 
 
 def plain(name):
-  return re.sub(r"[^a-z]", "", name.lower().replace("saint", "st"))
+  letters = unicodedata.normalize("NFKD", name.lower()).encode("ascii", "ignore").decode()
+  return re.sub(r"[^a-z]", "", letters.replace("saint", "st"))
 
 
-def plane_1983(s, counties):
-  """The 1983 zones, from the county lists in the EPSG registry that comes with PROJ."""
-  start = f"United States (USA) - {s['name']}"
-  found = {}
+# The same counties under another spelling in EPSG: two renamed ones and a typing error.
+EPSG_NAMES = {"Miami-Dade": "Dade", "Oglala Lakota": "Shannon", "Mountrail": "Mountrial"}
+
+
+def county_zones(state, names, extra=None):
+  """The EPSG code of the 1983 zone of each county, from the county lists in the registry that comes with PROJ."""
+  start, extra, found = f"United States (USA) - {state}", extra or {}, {}
   for c in query_crs_info(auth_name="EPSG", pj_types=["PROJECTED_CRS"]):
     code = int(c.code)
     if (26929 <= code <= 26998 or 32100 <= code <= 32158 or code == 2205) and re.match(re.escape(start) + r"\W", c.area_of_use.name):
-      found[code] = (c.name.removeprefix("NAD83 / "), c.area_of_use.name[len(start):])
+      found[code] = (c.name.removeprefix("NAD83 / "), c.area_of_use.name[len(start):], c.area_of_use.bounds)
   if not found:
-    raise Stop(f"EPSG has no 1983 zone for {s['name']}.")
-  # The simplified county lines leave slivers of up to about 100 m between neighbors.
-  join = lambda some: shapely.unary_union([c["geometry"] for c in some]).buffer(150).buffer(-150)
-  everything = join(counties)
+    raise Stop(f"EPSG has no 1983 zone for {state}. The 1983 comparison needs code for this state.")
   if len(found) == 1:
-    code, (name, _) = found.popitem()
-    return [dict(name=name, proj=Proj(CRS.from_epsg(code)), shape=everything)]
-  owner = {}
-  for code, (name, area) in found.items():
+    return found, dict.fromkeys(names, next(iter(found)))
+  owner, split = {}, set()
+  for code, (name, area, _) in found.items():
     listed = re.search(r"(?:counties|parishes)(?: and [a-z ]+)?(?: of)?:? ?(.+)$", area)
     if not listed:
       raise Stop(f"EPSG describes {name} without a county list ({area.strip(' -')}). The 1983 comparison needs code for this state.")
     for county in listed[1].rstrip(".").split(";"):
+      if re.search(r"\d", county) or owner.get(plain(county), code) != code:
+        split.add(plain(re.split(r" (?:north|south|east|west|that|\()", county.strip())[0]))
       owner[plain(county)] = code
-  owner |= {plain(county): code for county, code in s.get("spc83_counties", {}).items()}
-  lost = sorted(c["BASENAME"] for c in counties if owner.get(plain(c["BASENAME"])) not in found)
+  by_name = {n: owner.get(plain(EPSG_NAMES.get(n, n))) for n in names}
+  divided = [n for n in names if plain(n) in split]
+  if divided:
+    raise Stop(f"{', '.join(divided)} is divided between two 1983 zones. The 1983 comparison needs code for this state. Do not put the whole county in one zone.")
+  for county, code in extra.items():
+    if code not in found or county not in by_name or by_name[county]:
+      raise Stop(f"[spc83_counties] {county} = {code} does not fit. It takes only counties that EPSG leaves out, and only these codes: {', '.join(f'{c} {n}' for c, (n, *_) in found.items())}")
+    by_name[county] = code
+  lost = sorted(n for n, code in by_name.items() if not code)
   if lost:
     raise Stop(f"No 1983 zone for: {', '.join(lost)}. Look up each one in state law or an NGS list, then add it to [spc83_counties] with the source. "
-               f"Zones: {', '.join(f'{c} {n}' for c, (n, _) in found.items())}")
-  return [dict(name=name, proj=Proj(CRS.from_epsg(code)), shape=join([c for c in counties if owner[plain(c["BASENAME"])] == code]))
-          for code, (name, _) in found.items()]
+               f"Zones: {', '.join(f'{c} {n}' for c, (n, *_) in found.items())}")
+  return found, by_name
+
+
+def plane_1983(s, counties):
+  extra = s.get("spc83_counties", {})
+  found, owner = county_zones(s["name"], [c["BASENAME"] for c in counties], extra)
+  for c in counties:
+    if c["BASENAME"] in extra:
+      (west, south, east, north), lon, lat = found[owner[c["BASENAME"]]][2], float(c["CENTLON"]), float(c["CENTLAT"])
+      if not (west <= lon <= east and south <= lat <= north):
+        raise Stop(f"[spc83_counties] puts {c['BASENAME']} in {found[owner[c['BASENAME']]][0]}, but it lies outside that zone.")
+  # The simplified county lines leave slivers of up to about 100 m between neighbors.
+  join = lambda some: shapely.unary_union([c["geometry"] for c in some]).buffer(150).buffer(-150)
+  return [dict(name=name, proj=Proj(CRS.from_epsg(code)), shape=join([c for c in counties if owner[c["BASENAME"]] == code])) for code, (name, *_) in found.items()]
 
 
 def utm(grid, land):
@@ -126,12 +149,12 @@ def utm(grid, land):
 
 
 def systems(s, grid):
-  """The state outline, and a list of zones for each system the state has."""
+  """The state outline, the cells inside it, and a list of zones for each system the state has."""
   folder = s["data"]
   sets = {k: [dict(name=r["NamePart"] or r["NameFull"], code=r["ZoneCode"], kind=r["ProjAbrv"], designer=r["DesignBy"], proj=projection(r), shape=r["geometry"], published=r)
               for r in read(folder, k, grid.crs)] for k in ("state", "complete", "partial")}
   outline = sets["state"][0]["shape"]
-  land = (grid.inside([outline]) == 0) & np.isfinite(grid.z)
+  land = grid.inside([outline]) == 0
   first = {"utm": utm(grid, land), "spc83": plane_1983(s, read(folder, "counties", grid.crs))}
   return outline, land, {k: v for k, v in (first | sets).items() if v}
 
@@ -141,7 +164,11 @@ def measure(grid, zones, land, geoid, whole=False):
   at = np.where(land, grid.inside([z["shape"] for z in zones]), -1)
   if whole and (gap := land & (at < 0)).any():
     r, c = np.nonzero(gap)
-    at[gap] = shapely.STRtree([z["shape"] for z in zones]).nearest(shapely.points(grid.x[c], grid.y[r]))
+    spots, shapes = shapely.points(grid.x[c], grid.y[r]), np.array([z["shape"] for z in zones])
+    near = shapely.STRtree(shapes).nearest(spots)
+    if (far := shapely.distance(spots, shapes[near]).max()) > SLIVER:
+      raise Stop(f"Part of the state is {far / 1000:.1f} km from any zone of {', '.join(z['name'] for z in zones)}. A county may be missing from the download.")
+    at[gap] = near
   out = np.full(at.shape, np.nan)
   for i, z in enumerate(zones):
     here = at == i

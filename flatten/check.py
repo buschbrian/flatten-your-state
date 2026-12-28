@@ -5,6 +5,7 @@ import re
 
 import numpy as np
 
+from .fetch import LAYOUT
 from .settings import Stop
 from .zones import projection
 
@@ -18,16 +19,35 @@ def degrees(text):
   return (int(d) + int(m) / 60 + float(sec or 0) / 3600) * (-1 if side in "SW" else 1)
 
 
-def untouched(folder):
+def untouched(s):
   """The downloads are still the files that were fetched."""
+  folder = s["data"]
   record = folder / "sources.json"
   if not record.exists():
     raise Stop("Run fetch first.")
   sources = json.loads(record.read_text())
+  if (sources.get("layout"), sources.get("state"), sources.get("abbr")) != (LAYOUT, s["name"], s["abbr"]):
+    raise Stop(f"The data in {folder.name} is for {sources.get('state', 'an earlier version of this code')}, not for these settings. Check abbr and name, then run fetch with --refresh.")
   changed = [n for n, digest in sources["sha256"].items() if not (folder / n).exists() or hashlib.sha256((folder / n).read_bytes()).hexdigest() != digest]
   if changed:
     raise Stop(f"Changed since the download: {', '.join(changed)}. Run fetch with --refresh.")
   return sources
+
+
+def one_state(s, sets, counties):
+  """Every zone and county belongs to the state in the settings."""
+  zones = [z["published"] for k in ("state", "complete", "partial") for z in sets.get(k, [])]
+  fips = zones[0]["ZoneCode"][:2]
+  if any((z["StateAbrv"], z["StateName"], z["ZoneCode"][:2]) != (s["abbr"], s["name"], fips) for z in zones) or any(c["STATE"] != fips for c in counties):
+    raise Stop(f"Some zones or counties belong to another state than {s['name']}.")
+
+
+def ground(z, land):
+  """Elevation for the whole state. Without this, a hole would shrink the state and every share would still look complete."""
+  share = float(np.isfinite(z[land]).mean())
+  if share < .999:
+    raise Stop(f"There is elevation for only {share:.1%} of the state. Run fetch with --refresh.")
+  return f"elevation covers {share:.2%} of the state"
 
 
 def published(folder, sets):
@@ -56,8 +76,10 @@ def published(folder, sets):
   return f"{len(zones)} zones match the NGS definitions and example points (worst {worst_m * 1000:.2f} mm, {worst_k:.0e} in scale)"
 
 
-def coverage(name, share, overlap, land):
-  if name in ("state", "complete") and share < .998:
+def coverage(name, share, overlap, land, empty):
+  if empty:
+    raise Stop(f"Nothing was measured in: {', '.join(empty)}.")
+  if name != "partial" and share < .998:
     raise Stop(f"The {name} zones cover {share:.2%} of the state, not all of it.")
   if overlap / land > .001:
     raise Stop(f"Zones of the {name} set overlap on {overlap} of {land} cells.")
@@ -71,10 +93,13 @@ def expected(s, figures):
   if set(s["expected"]) != set(figures):
     raise Stop(f"[expected] lists {', '.join(s['expected'])}, and the state has {', '.join(figures)}.")
   wrong = []
-  for name, (low, high, within) in s["expected"].items():
+  for name, reviewed in s["expected"].items():
     f = figures[name]
-    if abs(f["low"] - low) > .11 or abs(f["high"] - high) > .11 or abs(f["within"] - within) > .6:
-      wrong.append(f"{name} is {f['low']}, {f['high']}, {f['within']}% and was {low}, {high}, {within}%")
+    now = [f[k] for k in ("low", "high", "within", "count", "cover")]
+    if len(reviewed) != 5:
+      raise Stop(f"[expected] {name} needs five values: low, high, within, count, cover.")
+    if any(abs(a - b) > t for a, b, t in zip(now, reviewed, (.11, .11, .6, 0, .6))):
+      wrong.append(f"{name} is {now} and was {reviewed}")
   if wrong:
-    raise Stop("The figures moved from the reviewed ones. " + "; ".join(wrong) + ".")
+    raise Stop("The figures moved from the reviewed ones (low, high, within, count, cover). " + "; ".join(wrong) + ".")
   return f"{len(figures)} systems match the reviewed figures"

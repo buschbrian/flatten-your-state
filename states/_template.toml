@@ -4,20 +4,25 @@ abbr = ""     # The NGS abbreviation, such as "CO". Run `python -m flatten state
 name = ""     # The full name as EPSG writes it, such as "Colorado".
 
 # The poster text. Never type a number here. Placeholders are filled from the measured figures:
-#   {system.within}  percent of the land within 1 foot per mile
+#   {system.within}  percent of the area within 1 foot per mile, lakes included
 #   {system.low} {system.high}  the range in feet per mile
 #   {system.count}  number of zones     {system.cover}  percent of the state covered
 # where system is utm, spc83, state, complete or partial.
+# If you use a partial figure, use {partial.cover} too. Those zones cover only parts of a state.
 title = ""
 finding = ""
 
 # Three to six places that help a reader find their way: name, latitude, longitude.
 cities = []
 
+# Optional: one more sentence for the small print, under the same rules as the text above.
+# credit = ""
+
 # Only if `figures` stops and names a county with no 1983 zone. Give the EPSG code, and the source in a comment.
+# A county that is divided between two zones does not belong here.
 # [spc83_counties]
 # "County name" = 26953
 
-# Add this after a person has reviewed the figures: low, high, percent within 1 foot.
+# Add this after a person has reviewed the figures: low, high, percent within 1 foot, zones, percent covered.
 # [expected]
-# utm = [-5.2, 2.0, 17]
+# utm = [-5.2, 2.0, 17.3, 2, 100]

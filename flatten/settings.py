@@ -4,25 +4,37 @@ import re
 import tomllib
 
 ROOT = Path(__file__).parents[1]
+PLACEHOLDER = r"\{(utm|spc83|state|complete|partial)\.(within|low|high|count|cover)\}"
 
 
 class Stop(Exception):
   """A check failed. The message says what to look at."""
 
 
+def text(where, words):
+  """Poster text may only take its numbers from the figures."""
+  rest = re.sub(PLACEHOLDER, "", words)
+  if "{" in rest or "}" in rest:
+    raise Stop(f"{where} has a placeholder this code does not know. Use forms such as {{spc83.within}}. The template lists them.")
+  typed = [d for d in re.findall(r"\d[\d.,]*", rest) if d.strip(".,") not in ("1983", "2022")]
+  if typed:
+    raise Stop(f"{where} has typed numbers {typed}. Use a placeholder such as {{spc83.within}}, so the text always matches the data.")
+  used = {(a, b) for a, b in re.findall(PLACEHOLDER, words)}
+  if any(a == "partial" and b in ("within", "low", "high") for a, b in used) and ("partial", "cover") not in used:
+    raise Stop(f"{where} gives a low-distortion figure without saying how much of the state those zones cover. Add {{partial.cover}}.")
+
+
 def load(name):
+  if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
+    raise Stop(f"'{name}' is not a state file name. Use the name of a file in states/, such as colorado.")
   path = ROOT / "states" / f"{name}.toml"
   if not path.exists():
     raise Stop(f"No settings at {path}. Copy states/_template.toml to start.")
-  s = tomllib.loads(path.read_text())
+  s = tomllib.loads(path.read_text(encoding="utf-8"))
   missing = [k for k in ("abbr", "name", "title", "finding", "cities") if not s.get(k)]
   if missing:
     raise Stop(f"{path.name} is missing: {', '.join(missing)}")
-  for key in ("title", "finding"):
-    if "{{" in s[key] or "}}" in s[key]:
-      raise Stop(f"{path.name}: {key} has doubled braces. Use single braces for a placeholder.")
-    typed = [d for d in re.findall(r"\d[\d.,]*", re.sub(r"\{[^}]*\}", "", s[key])) if d.strip(".,") not in ("1983", "2022")]
-    if typed:
-      raise Stop(f"{path.name}: {key} has typed numbers {typed}. Use a placeholder such as {{spc83.within}}, so the text always matches the data.")
+  for key in ("title", "finding", "credit"):
+    text(f"{path.name}: {key}", s.get(key, ""))
   s["id"], s["data"], s["output"] = name, ROOT / "data" / name, ROOT / "output" / name
   return s

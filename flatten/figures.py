@@ -5,22 +5,22 @@ import json
 import numpy as np
 
 from . import check
-from .zones import KINDS, LABELS, Grid, measure, systems
+from .zones import KINDS, LABELS, Grid, measure, read, systems
 
 
-def run(s):
-  folder, target = s["data"], s["output"] / "figures.json"
-  for old in (target, s["output"] / "poster.png"):  # so that nothing stale is left after a failed check
-    old.unlink(missing_ok=True)
-  sources = check.untouched(folder)
+def compute(s):
+  """The checked figures. The poster runs this again, so it can't draw figures that were edited or are out of date."""
+  folder, sources = s["data"], check.untouched(s)
   geoid = json.loads((folder / "geoid.json").read_text())
   grid = Grid(folder, 4)
   outline, land, sets = systems(s, grid)
-  notes, out = [check.published(folder, sets)], {}
+  check.one_state(s, sets, read(folder, "counties", grid.crs))
+  notes, out = [check.published(folder, sets), check.ground(grid.z, land)], {}
+  land &= np.isfinite(grid.z)
   for name, zones in sets.items():
     v, at = measure(grid, zones, land, geoid["mean"], whole=name in ("utm", "spc83"))
     have = v[np.isfinite(v)]
-    notes.append(check.coverage(name, have.size / land.sum(), int(((grid.stacked([z["shape"] for z in zones]) > 1) & land).sum()), int(land.sum())))
+    notes.append(check.coverage(name, have.size / land.sum(), int(((grid.stacked([z["shape"] for z in zones]) > 1) & land).sum()), int(land.sum()), [z["name"] for i, z in enumerate(zones) if not (at == i).any()]))
     each = []
     for i, z in enumerate(zones):
       own = v[at == i]
@@ -35,13 +35,20 @@ def run(s):
                      projections=dict(Counter(z["kind"] for z in zones if "kind" in z)), zones=each)
   notes.append(check.expected(s, out))
   ground = grid.z[land] / .3048
-  result = dict(state=s["name"], units="feet per mile, map against ground; negative means the mapped mile is shorter", grid_km=1, geoid=geoid, ground_feet=dict(low=round(float(ground.min())), mean=round(float(ground.mean())), high=round(float(ground.max()))),
+  result = dict(state=s["name"], units="feet per mile, map against ground; negative means the mapped mile is shorter", share="percent of the area inside the NGS outline, lakes and rivers included", grid_km=1, geoid=geoid, ground_feet=dict(low=round(float(ground.min())), mean=round(float(ground.mean())), high=round(float(ground.max()))),
                 status="SPCS2022 is a beta design and is not in official use", checks=notes, sources=sources, systems=out)
+  return json.loads(json.dumps(result))
+
+
+def run(s):
+  target = s["output"] / "figures.json"
+  for old in (target, s["output"] / "poster.png"):  # so that nothing stale is left after a failed check
+    old.unlink(missing_ok=True)
+  result = compute(s)
   s["output"].mkdir(parents=True, exist_ok=True)
   target.write_text(json.dumps(result, indent=1) + "\n")
-  for n in notes:
+  for n in result["checks"]:
     print("passed ", n)
   print(f"\n{'':22}{'zones':>6}{'low':>8}{'high':>8}{'within 1 ft':>13}{'of state':>10}")
-  for f in out.values():
+  for f in result["systems"].values():
     print(f"{f['label']:22}{f['count']:>6}{f['low']:>+8.2f}{f['high']:>+8.2f}{f['within']:>12.1f}%{f['cover']:>9.1f}%")
-  return result

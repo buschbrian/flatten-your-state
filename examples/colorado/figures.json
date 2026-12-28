@@ -1,6 +1,7 @@
 {
  "state": "Colorado",
  "units": "feet per mile, map against ground; negative means the mapped mile is shorter",
+ "share": "percent of the area inside the NGS outline, lakes and rivers included",
  "grid_km": 1,
  "geoid": {
   "grid": "us_noaa_g2018u0.tif",
@@ -17,6 +18,7 @@
  "status": "SPCS2022 is a beta design and is not in official use",
  "checks": [
   "36 zones match the NGS definitions and example points (worst 0.64 mm, 5e-10 in scale)",
+  "elevation covers 100.00% of the state",
   "utm: covers 100.0%, 0 cells in more than one zone",
   "spc83: covers 100.0%, 7 cells in more than one zone",
   "state: covers 100.0%, 0 cells in more than one zone",
@@ -24,6 +26,8 @@
   "no reviewed figures to compare with yet"
  ],
  "sources": {
+  "abbr": "CO",
+  "layout": 2,
   "ngs_layers_edited": {
    "complete": "2026-09-21",
    "partial": "2026-09-21",
@@ -41,7 +45,8 @@
    "partial.geojson": "f54773177e3d1c1bf445ce819d232ea78cc0efc79df0cbc9e5159c3e6380144c",
    "state.geojson": "be783b226e6d342d1db7b248f3b3687ac3772e7da82ee8abdf80790a87c13149",
    "zoneDefinitions.json": "f222dac669503c8e25eb41d477bbb129b813b894b43e7d012effb9dc00bbc06a"
-  }
+  },
+  "state": "Colorado"
  },
  "systems": {
   "utm": {

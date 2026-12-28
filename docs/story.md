@@ -9,6 +9,7 @@ Read `output/<state>/figures.json` and offer three findings. Give each one in a 
 Look for these:
 
 - **The change.** How far apart are `spc83.within` and `complete.within`? In Colorado it is 3 percent against 99.
+- **What people use now.** State Plane 1983 may not be what surveyors in the state work in. Oregon, Iowa, Indiana, Wisconsin and Kentucky have newer systems of their own. Ask before you tell a story of rescue.
 - **No change.** Ohio's 1983 zones are already within a foot per mile almost everywhere. The honest story there is the much smaller range of its 88 new zones, not a rescue.
 - **One zone against many.** Compare `state` with `complete`. How much does one sheet for the whole state cost?
 - **The hardest place.** Which zone has the widest range? What is the land like there?

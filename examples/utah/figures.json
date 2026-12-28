@@ -1,6 +1,7 @@
 {
  "state": "Utah",
  "units": "feet per mile, map against ground; negative means the mapped mile is shorter",
+ "share": "percent of the area inside the NGS outline, lakes and rivers included",
  "grid_km": 1,
  "geoid": {
   "grid": "us_noaa_g2018u0.tif",
@@ -17,6 +18,7 @@
  "status": "SPCS2022 is a beta design and is not in official use",
  "checks": [
   "91 zones match the NGS definitions and example points (worst 0.64 mm, 2e-09 in scale)",
+  "elevation covers 100.00% of the state",
   "utm: covers 100.0%, 0 cells in more than one zone",
   "spc83: covers 100.0%, 4 cells in more than one zone",
   "state: covers 100.0%, 0 cells in more than one zone",
@@ -25,6 +27,8 @@
   "5 systems match the reviewed figures"
  ],
  "sources": {
+  "abbr": "UT",
+  "layout": 2,
   "ngs_layers_edited": {
    "complete": "2026-09-21",
    "partial": "2026-09-21",
@@ -42,7 +46,8 @@
    "partial.geojson": "3baa6b2d46ca433c2d7fe431d2f5563555d7a8fddf15a8b5127446df0b8fbfef",
    "state.geojson": "e0e7237c7838479cf94bb78709ad392538670f42be5fcff059ee8b6feb6bd13f",
    "zoneDefinitions.json": "f222dac669503c8e25eb41d477bbb129b813b894b43e7d012effb9dc00bbc06a"
-  }
+  },
+  "state": "Utah"
  },
  "systems": {
   "utm": {

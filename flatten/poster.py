@@ -9,7 +9,7 @@ import numpy as np
 from pyproj import Transformer
 import shapely
 
-from . import check
+from .figures import compute
 from .settings import Stop
 from .zones import LABELS, Grid, measure, read, systems
 
@@ -50,24 +50,28 @@ def outlines(shapes):
 
 def run(s):
   """Draw at the widest size, and again with a smaller main map if the page is too full."""
+  source, target = s["output"] / "figures.json", s["output"] / "poster.png"
+  target.unlink(missing_ok=True)
+  if not source.exists():
+    raise Stop("There are no checked figures. Run figures first.")
+  figures = compute(s)
+  if json.loads(source.read_text()) != figures:
+    raise Stop("figures.json does not match the data and settings. Run figures again.")
   pictures, less = {}, 0
   for _ in range(4):
-    over = page(s, pictures, less)
+    over = page(s, figures, pictures, less)
     if over <= 0:
       return
     less += over
   raise Stop("The poster text does not fit. Shorten the title or the finding.")
 
 
-def page(s, pictures, less):
-  source = s["output"] / "figures.json"
-  if not source.exists():
-    raise Stop("There are no checked figures. Run figures first.")
-  figures, folder = json.loads(source.read_text()), s["data"]
-  if figures["sources"] != check.untouched(folder):
-    raise Stop("The data is newer than the figures. Run figures again.")
-  grid = Grid(folder)
+def page(s, figures, pictures, less):
+  folder = s["data"]
+  frame = json.loads((folder / "frame.json").read_text())
+  grid = Grid(folder, 2 if frame["cols"] * frame["rows"] > 8e6 else 1)  # 500 m is still finer than the print for a large state
   outline, land, sets = systems(s, grid)
+  land &= np.isfinite(grid.z)
   main = "complete" if "complete" in sets else "state"
   others = [k for k in sets if k != main]
   lake = shapely.unary_union([r["geometry"] for r in read(folder, "lakes", grid.crs)] or [shapely.Polygon()]).buffer(120).buffer(-120).intersection(outline)  # the Census cuts lakes at county lines
@@ -87,8 +91,8 @@ def page(s, pictures, less):
     rgb[..., :3] = np.clip(rgb[..., :3] * shade, 0, 1)
     rgb[land & ~have, :3] = to_rgb(BARE)
     rgb[wet & land, :3] = to_rgb(WATER)
-    pictures[name] = rgb
-    return rgb
+    pictures[name] = np.rint(rgb * 255).astype("u1")  # a large state needs eight times the memory otherwise
+    return pictures[name]
 
   fig = plt.figure(figsize=(W / 200, H / 200), dpi=200, facecolor=PAPER)
   px = lambda size: size * 72 / 200
@@ -177,7 +181,7 @@ def page(s, pictures, less):
     under = bottom + 16 + h
 
   y = max(under + 70, H - 360)
-  write(EDGE, y, "Feet a mapped mile gains or loses against a mile on the ground", 32, weight="bold")
+  write(EDGE, y, "Feet the map adds to or takes from one level mile on the ground", 32, weight="bold")
   if any(f["cover"] < 99.5 for f in figures["systems"].values()):
     fig.add_artist(plt.Rectangle(((W - EDGE - 42) / W, 1 - (y + 36) / H), 42 / W, 36 / H, color=BARE, lw=0))
     write(W - EDGE - 56, y + 2, "not covered by any zone", 28, color=MUTED, ha="right")
@@ -190,7 +194,7 @@ def page(s, pictures, less):
   write(W - EDGE, y + 108, "longer", 28, color=MUTED, ha="right")
   by = {z.get("designed_by") for f in figures["systems"].values() for z in f["zones"]}
   designers = "NOAA's National Geodetic Survey" + (f" and the State of {s['name']}" if "State" in by else "")
-  credit = (f"Projection scale times elevation. Figures are from a 1 km grid. The 2022 zones are a beta design by {designers}, and are not in official use. "
+  credit = (f"Projection scale times elevation factor. Figures are from a 1 km grid and include lakes. The 2022 zones are a beta design by {designers}, and are not in official use. "
             f"Zones: NGS, retrieved {figures['sources']['retrieved']}. Elevation: USGS 3DEP. Counties and water: U.S. Census Bureau. 1983 zones: EPSG registry. {s.get('credit', '')}")
   end = paragraph(EDGE, y + 178, credit, 25, full, 1.45, color=MUTED)
   if end > H - 60:

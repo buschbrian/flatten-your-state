@@ -1,6 +1,6 @@
 # Flatten your state
 
-A mile on a map is rarely a mile on the ground. The projection stretches it and the height of the land shrinks it. The National Geodetic Survey (NGS) has drafted new State Plane zones, SPCS2022, that fit the ground more closely. They are a beta design and are not in official use. This cookbook measures the difference for a state and draws a poster.
+A mile on a map is rarely a mile on the ground. The projection stretches or shrinks it, and the height of the land shrinks it further. The National Geodetic Survey (NGS) has designed new State Plane zones, SPCS2022, that fit the ground more closely. They are a beta design and are not in official use. This cookbook measures the difference for a state and draws a poster.
 
 It is written so that you can hand it to a coding agent. The agent fills in a short settings file, a script does the math, and the script stops when something doesn't add up.
 
@@ -27,7 +27,15 @@ That takes about half a minute for Utah and writes `output/utah/figures.json` an
 
 Yes. NGS publishes zones for every state, in the public domain, so your state doesn't have to have published anything. Some states have dozens of zones and some have one. See [the list](docs/states.md).
 
-It has been run for Utah and Colorado, and tried on Oregon, Ohio, Connecticut and Idaho. Florida stops until you look up the 1983 zone of Miami-Dade, which the registry still calls Dade. **Alaska doesn't work yet.** It crosses the 180th meridian, and its 1983 zones aren't listed by county. Hawaii and the territories haven't been tried.
+The comparison with State Plane 1983 needs to know which zone each county is in. That decides how much work your state is:
+
+| States | What to expect |
+|---|---|
+| 44 states | Nothing to look up |
+| Colorado, Nevada, Virginia | A few counties or cities to look up. Colorado's is done. Virginia has 23 |
+| Alaska, Hawaii, Washington | They stop. Their 1983 zones follow lines that aren't county lines, so they need new code. So do D.C. and the territories |
+
+This version has run from start to finish for Utah, Colorado, Florida, Kansas, Louisiana, Maine, Michigan, New Mexico, Ohio, Oregon and Texas, on a Mac. It hasn't been tried on Windows or Linux. A large state can take a couple of minutes and up to 4 GB of memory.
 
 ## What it checks
 
@@ -36,9 +44,12 @@ The run stops unless:
 - the downloaded files are unchanged,
 - the zones and their parameters match the NGS definitions,
 - the projections land within 2 mm of the NGS example point in every zone,
-- the statewide and regional zones cover the whole state, with almost no overlap,
-- every county has a 1983 zone,
+- there is elevation for the whole state,
+- the regional zones cover the whole state, with almost no overlap,
+- every county arrived and has a 1983 zone,
+- the zones, the counties and the settings are for the same state,
 - the figures match the ones a person has reviewed, if there are any,
+- the poster's figures are the ones the data gives at that moment,
 - no number in the poster text was typed by hand.
 
 ## Where the data comes from
@@ -59,6 +70,9 @@ The run stops unless:
 - The figures are on a 1 km grid with elevation averaged over 500 m, so the highest peaks and deepest canyons go a little beyond the ranges shown.
 - One geoid height stands for the whole state. That changes the result by about 0.01 foot per mile or less in most states.
 - The comparison uses only projections and height. It ignores the shift between NAD 83 and the new reference frames.
+- The figures are the local scale at each point, for level distances. A steep road is longer than either.
+- Percentages are of the whole area, lakes and rivers included. Without water, Utah's 1983 figure is 9.0 percent instead of 9.3.
+- Many states also use other systems, which aren't compared here. Kentucky, for one, has a single 1983 zone for the whole state besides the two shown.
 - This is for explaining maps, not for survey work.
 
 ## More

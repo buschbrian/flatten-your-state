@@ -2,12 +2,15 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 import hashlib
+from http.client import HTTPException
 import json
+import shutil
 import urllib.parse
 import urllib.request
 
 import numpy as np
 import rasterio
+import rasterio.errors
 from rasterio.enums import Resampling
 from rasterio.transform import from_origin
 from rasterio.vrt import WarpedVRT
@@ -25,6 +28,7 @@ DEM = "/vsicurl/https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF
 SETS = {"state": "Statewide", "complete": "Multizone_Complete", "partial": "Multizone_Partial"}
 CELL = 250  # m
 STRIPS = 6
+LAYOUT = 2  # raise this when the downloaded files change, so that older ones are not used
 
 
 def get(url, **query):
@@ -33,15 +37,20 @@ def get(url, **query):
 
 
 def features(url, **query):
-  """Every feature of a query, page by page."""
-  found = []
-  while True:
-    page = json.loads(get(url + "/query", outFields="*", outSR=4269, f="geojson", resultOffset=len(found), **query))
+  """Every feature of a query, page by page, against the count the service gives."""
+  total = json.loads(get(url + "/query", returnCountOnly="true", f="json", **{k: v for k, v in query.items() if k != "maxAllowableOffset"})).get("count")
+  if total is None:
+    raise Stop(f"{url} gave no count.")
+  found = {}
+  while len(found) < total:
+    before = len(found)
+    page = json.loads(get(url + "/query", outFields="*", outSR=4269, f="geojson", resultOffset=before, **query))
     if "features" not in page:
       raise Stop(f"{url} answered {str(page)[:200]}")
-    found += page["features"]
-    if not page["features"] or not (page.get("exceededTransferLimit") or (page.get("properties") or {}).get("exceededTransferLimit")):
-      return {"type": "FeatureCollection", "features": found}
+    found |= {f["id"]: f for f in page["features"]}
+    if len(found) == before:
+      raise Stop(f"{url} stopped at {before} of {total} features.")
+  return {"type": "FeatureCollection", "features": list(found.values())}
 
 
 def write(folder, name, data):
@@ -102,13 +111,7 @@ def lakes(folder, shape):
   write(folder, "lakes.geojson", found)
 
 
-def run(s, refresh=False):
-  folder = s["data"]
-  if (folder / "sources.json").exists() and not refresh:
-    print("using the data in", folder)
-    return
-  folder.mkdir(parents=True, exist_ok=True)
-  (folder / "sources.json").unlink(missing_ok=True)
+def download(s, folder):
   zones = lambda key: write(folder, f"{key}.geojson", features(NGS.format(SETS[key]), where=f"StateAbrv='{s['abbr']}'"))
   table = lambda name: (folder / f"{name}.json").write_bytes(get(NGS_TABLES + f"{name}.json"))
   with ThreadPoolExecutor(8) as pool:
@@ -119,6 +122,8 @@ def run(s, refresh=False):
     state = json.loads((folder / "state.geojson").read_text())["features"]
     if len(state) != 1:
       raise Stop(f"NGS has {len(state)} statewide zones for {s['abbr']}, not one. Check abbr.")
+    if state[0]["properties"]["StateName"] != s["name"]:
+      raise Stop(f"{s['abbr']} is {state[0]['properties']['StateName']}, and the settings say {s['name']}.")
     shape = shapely.make_valid(shapely.geometry.shape(state[0]["geometry"]))
     g = frame(shape)
     write(folder, "frame.json", g)
@@ -127,7 +132,26 @@ def run(s, refresh=False):
     for j in [pool.submit(counties), pool.submit(elevation, folder, g), pool.submit(geoid, folder, shape), pool.submit(lakes, folder, shape)]:
       j.result()
     write(folder, "sources.json", dict(
-      retrieved=datetime.now(UTC).date().isoformat(),
+      layout=LAYOUT, state=s["name"], abbr=s["abbr"], retrieved=datetime.now(UTC).date().isoformat(),
       ngs_layers_edited={k: datetime.fromtimestamp(f.result() / 1000, UTC).date().isoformat() for k, f in edited.items()},
       sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.iterdir()) if p.name != "sources.json"}))
+
+
+def run(s, refresh=False):
+  """Download beside the old data, and replace it only when everything has arrived."""
+  folder, new = s["data"], s["data"].with_name(f".{s['id']}-new")
+  if (folder / "sources.json").exists() and not refresh:
+    print("using the data in", folder)
+    return
+  shutil.rmtree(new, ignore_errors=True)
+  new.mkdir(parents=True)
+  try:
+    download(s, new)
+    if folder.exists():
+      shutil.rmtree(folder)
+    new.rename(folder)
+  except (OSError, HTTPException, ValueError, KeyError, rasterio.errors.RasterioError) as problem:
+    raise Stop(f"The download failed, and any earlier data was kept: {type(problem).__name__}: {problem}") from problem
+  finally:
+    shutil.rmtree(new, ignore_errors=True)
   print("downloaded to", folder)
