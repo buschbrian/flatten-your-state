@@ -1,3 +1,4 @@
+# From Flatten Your State by Brian Busch, https://github.com/buschbrian/flatten-your-state (MIT License). If you reuse this, keep this line and credit the source.
 """Download everything one state needs into data/<state>. All sources are national, so no state has to publish anything."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime

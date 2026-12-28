@@ -23,6 +23,19 @@ uv run python -m flatten all utah
 
 That takes about half a minute for Utah and writes `output/utah/figures.json` and `output/utah/poster.png`.
 
+## If you share a map made from this
+
+Please say where it came from. The poster already does: its small print names this repository, so leave that line in. If you use only part of this, such as the poster layout, the arrangement of the map elements or one of the scripts, put this on your map or directly under it, and in the post that shares it:
+
+> Layout and code adapted from Flatten Your State by Brian Busch, https://github.com/buschbrian/flatten-your-state
+
+- Name only what you used. If you kept the layout and wrote your own code, say "Layout adapted from".
+- Say so even if a coding agent found this repository and did the copying.
+- Say what you changed, and credit the data sources below separately.
+- Choose your own [story](docs/story.md) and check your own figures.
+
+The code has an [MIT License](LICENSE). You can use and change it, and copies of it have to keep the copyright and license text. The credit on the map is a request, not a term of the license.
+
 ## Does my state have data?
 
 Yes. NGS publishes zones for every state, in the public domain, so your state doesn't have to have published anything. Some states have dozens of zones and some have one. See [the list](docs/states.md).

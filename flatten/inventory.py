@@ -1,3 +1,4 @@
+# From Flatten Your State by Brian Busch, https://github.com/buschbrian/flatten-your-state (MIT License). If you reuse this, keep this line and credit the source.
 """What NGS has for each state, and whether the 1983 zones can be found, as a Markdown table."""
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor

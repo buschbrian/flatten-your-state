@@ -1,3 +1,4 @@
+# From Flatten Your State by Brian Busch, https://github.com/buschbrian/flatten-your-state (MIT License). If you reuse this, keep this line and credit the source.
 """One poster per state, 2160 x 2700: the finest zones that cover the state, and the other systems beside them on the same colors."""
 import json
 
@@ -17,6 +18,7 @@ W, H, EDGE = 2160, 2700, 100
 PAPER, INK, MUTED, WATER, SHORE, BARE = "#eee3d0", "#33261c", "#6b5a49", "#c9d9e2", "#7d98a8", "#c6c2bb"
 BREAKS = [-4, -2, -1, -.5, .5, 1, 2, 4]
 COLORS = ["#0b4a45", "#2c7a70", "#4d9f94", "#8cc0b6", "#e6dcc8", "#dcb888", "#c18b45", "#95602a", "#573611"]
+SOURCE = "Layout and code: Flatten Your State by Brian Busch, github.com/buschbrian/flatten-your-state."
 INSTALLED = {f.name for f in font_manager.fontManager.ttflist}
 plt.rcParams.update({"font.family": [f for f in ("Arial", "Liberation Sans", "DejaVu Sans") if f in INSTALLED], "text.color": INK})
 
@@ -198,7 +200,7 @@ def page(s, figures, pictures, less):
   by = {z.get("designed_by") for f in figures["systems"].values() for z in f["zones"]}
   designers = "NOAA's National Geodetic Survey" + (f" and the State of {s['name']}" if "State" in by else "")
   credit = (f"Projection scale times elevation factor. Figures are from a 1 km grid and include lakes. The 2022 zones are a beta design by {designers}, and are not in official use. "
-            f"Zones: NGS, retrieved {figures['sources']['retrieved']}. Elevation: USGS 3DEP. Counties and water: U.S. Census Bureau. 1983 zones: EPSG registry. {s.get('credit', '')}")
+            f"Zones: NGS, retrieved {figures['sources']['retrieved']}. Elevation: USGS 3DEP. Counties and water: U.S. Census Bureau. 1983 zones: EPSG registry. {SOURCE} {s.get('credit', '')}")
   end = paragraph(EDGE, y + 178, credit, 25, full, 1.45, color=MUTED)
   if end > H - 60:
     plt.close(fig)
