@@ -13,7 +13,7 @@ from .settings import Stop
 from .zones import LABELS, Grid, measure, read, systems
 
 W, H, EDGE = 2160, 2700, 100
-PAPER, INK, MUTED, WATER = "#eee3d0", "#33261c", "#6b5a49", "#c9d9e2"
+PAPER, INK, MUTED, WATER, SHORE, BARE = "#eee3d0", "#33261c", "#6b5a49", "#c9d9e2", "#7d98a8", "#c6c2bb"
 BREAKS = [-4, -2, -1, -.5, .5, 1, 2, 4]
 COLORS = ["#0b4a45", "#2c7a70", "#4d9f94", "#8cc0b6", "#e6dcc8", "#dcb888", "#c18b45", "#95602a", "#573611"]
 INSTALLED = {f.name for f in font_manager.fontManager.ttflist}
@@ -36,6 +36,11 @@ def fill(text, figures):
 
 def span(f):
   return f"{f['low']:+.1f} to {f['high']:+.1f} ft per mile".replace("-", "−")
+
+
+def share(f):
+  value = f"{f['within']:.0f}" if 1 <= f["within"] <= 99 else f"{f['within']:.1f}".removesuffix(".0")
+  return f"{value}% within 1 foot" + ("" if f["cover"] > 99.5 else f" of the {f['cover']:.0f}% they cover")
 
 
 def outlines(shapes):
@@ -62,10 +67,10 @@ def page(s, pictures, less):
   outline, land, sets = systems(s, grid)
   main = "complete" if "complete" in sets else "state"
   others = [k for k in sets if k != main]
-  lake = shapely.unary_union([r["geometry"] for r in read(folder, "lakes", grid.crs)] or [shapely.Polygon()]).intersection(outline)
+  lake = shapely.unary_union([r["geometry"] for r in read(folder, "lakes", grid.crs)] or [shapely.Polygon()]).buffer(120).buffer(-120).intersection(outline)  # the Census cuts lakes at county lines
   wet = grid.inside([lake]) == 0 if not lake.is_empty else np.zeros(land.shape, bool)
   light = LightSource(315, 45).hillshade(np.nan_to_num(grid.z), vert_exag=6, dx=grid.cell, dy=grid.cell)
-  shade = np.clip(1 + .6 * (light - np.median(light[land])), .5, 1.1)[..., None]  # flat ground keeps the colors of the key
+  shade = np.clip(1 + .3 * (light - np.median(light[land])), .8, 1.06)[..., None]  # flat ground keeps the colors of the key
   palette = np.array([to_rgb(c) for c in COLORS])
 
   def picture(name):
@@ -74,9 +79,10 @@ def page(s, pictures, less):
     v, _ = measure(grid, sets[name], land, figures["geoid"]["mean"], whole=name in ("utm", "spc83"))
     rgb = np.full((*v.shape, 4), (*to_rgb(PAPER), 0.))
     have = np.isfinite(v)
-    rgb[land, :3], rgb[land, 3] = to_rgb("#ddd0ba"), 1
+    rgb[land, 3] = 1
     rgb[have, :3] = palette[np.digitize(v[have], BREAKS)]
     rgb[..., :3] = np.clip(rgb[..., :3] * shade, 0, 1)
+    rgb[land & ~have, :3] = to_rgb(BARE)
     rgb[wet & land, :3] = to_rgb(WATER)
     pictures[name] = rgb
     return rgb
@@ -126,13 +132,15 @@ def page(s, pictures, less):
   y = paragraph(EDGE, y + 22, fill(s["finding"], figures), 40, full, color=INK) + 40
 
   tall = aspect < 1.05
-  gap = 60
-  if tall:
-    wide = min(1260, (H - y - 620) * aspect) - less * aspect
-  else:
-    small = (full - gap * (len(others) - 1)) / max(len(others), 3)
-    wide = min(full - 400, (H - y - 660 - small / aspect) * aspect) - less * aspect
+  gap, beside = 60, 340
+  small = 270 if tall else (full - gap * (len(others) - 1)) / max(len(others), 3)
+  f = figures["systems"][main]
+  y = paragraph(EDGE, y, f"{LABELS[main]}, {f['count']} zone{'s' * (f['count'] > 1)}: {share(f)}, {span(f)}", 36, full, 1.3, weight="bold") + 16
+  room = H - y - (430 if tall else 640 + small / aspect)
+  wide = min(full - small - beside - 80 if tall else full, room * aspect) - less * aspect
   ax, high = draw(main, EDGE, y, wide, 1.1)
+  for ring in outlines([lake]):
+    ax.plot(*ring.T, color=SHORE, lw=.5)
   to = Transformer.from_crs(4269, grid.crs, always_xy=True)
   halo = [patheffects.withStroke(linewidth=2.6, foreground=PAPER)]
   for name, lat, lon in s["cities"]:
@@ -141,42 +149,35 @@ def page(s, pictures, less):
     ax.plot(cx, cy, "o", ms=4.5, color=INK, mec=PAPER, mew=.8, zorder=5)
     ax.annotate(name, (cx, cy), (5 if right else -5, 0), textcoords="offset points", ha="left" if right else "right", va="center", size=px(30), weight="bold", path_effects=halo, zorder=6)
 
-  def caption(name, x, y, width, big):
+  def caption(name, x, y, width):
     f = figures["systems"][name]
-    y = paragraph(x, y, LABELS[name], big, width, 1.25, weight="bold")
-    y = paragraph(x, y, f"{f['count']} zone{'s' * (f['count'] > 1)}", big, width, 1.3)
-    share = f"{f['within']:.0f}" if 1 <= f["within"] <= 99 else f"{f['within']:.1f}".removesuffix(".0")
-    where = "" if f["cover"] > 99.5 else f" of the {f['cover']:.0f}% they cover"
-    y = paragraph(x, y, f"{share}% within 1 foot{where}", big, width, 1.3)
-    return paragraph(x, y, span(f), big, width, 1.3, color=MUTED)
+    y = paragraph(x, y, LABELS[name], 28, width, 1.25, weight="bold")
+    y = paragraph(x, y, f"{f['count']} zone{'s' * (f['count'] > 1)}", 28, width, 1.3)
+    y = paragraph(x, y, share(f), 28, width, 1.3)
+    return paragraph(x, y, span(f), 28, width, 1.3, color=MUTED)
 
   if tall:
-    left, small = EDGE + wide + 90, (full - wide - 90 - 50) / 2
-    under = caption(main, EDGE, y + high + 30, wide, 36)
-    top, last = y, 2 * ((len(others) - 1) // 2)
-    for i in range(0, len(others), 2):
-      before = len(fig.texts)
-      bottom = max(caption(k, left + j * (small + 50), top, small, 27) for j, k in enumerate(others[i:i + 2]))
-      lines = len(fig.texts) - before
-      if i and i == last:  # the last row ends level with the main map
-        down = max(0, y + high - small / aspect - bottom - 16)
-        for word in fig.texts[-lines:]:
-          word.set_y(word.get_position()[1] - down / H)
-        bottom += down
-      for j, k in enumerate(others[i:i + 2]):
-        _, h = draw(k, left + j * (small + 50), bottom + 16, small, .45)
-      top = bottom + h + 80
-    under = max(under, top - 40)
+    # Insets run down the right side, level with the top and bottom of the main map.
+    tallest = (high - 40 * (len(others) - 1)) / len(others)
+    small = min(small, tallest * aspect)
+    left = W - EDGE - beside - small
+    for i, k in enumerate(others):
+      top = y + i * (high - small / aspect) / max(len(others) - 1, 1)
+      draw(k, left, top, small, .45)
+      caption(k, left + small + 30, top, beside - 30)
+    under = y + high
   else:
-    caption(main, EDGE + wide + 50, y, full - wide - 50, 32)
-    top = y + high + 70
-    bottom = max(caption(k, EDGE + i * (small + gap), top, small, 28) for i, k in enumerate(others))
+    top = y + high + 60
+    bottom = max(caption(k, EDGE + i * (small + gap), top, small) for i, k in enumerate(others))
     for i, k in enumerate(others):
       _, h = draw(k, EDGE + i * (small + gap), bottom + 16, small, .45)
     under = bottom + 16 + h
 
-  y = max(under + 70, H - 370)
+  y = max(under + 70, H - 360)
   write(EDGE, y, "Feet a mapped mile gains or loses against a mile on the ground", 32, weight="bold")
+  if any(f["cover"] < 99.5 for f in figures["systems"].values()):
+    fig.add_artist(plt.Rectangle(((W - EDGE - 42) / W, 1 - (y + 36) / H), 42 / W, 36 / H, color=BARE, lw=0))
+    write(W - EDGE - 56, y + 2, "not covered by any zone", 28, color=MUTED, ha="right")
   each = full / len(COLORS)
   for i, c in enumerate(COLORS):
     fig.add_artist(plt.Rectangle(((EDGE + i * each) / W, 1 - (y + 96) / H), each / W, 42 / H, color=c, lw=0))

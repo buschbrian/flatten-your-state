@@ -27,7 +27,7 @@ That takes about half a minute for Utah and writes `output/utah/figures.json` an
 
 Yes. NGS publishes zones for every state, in the public domain, so your state doesn't have to have published anything. Some states have dozens of zones and some have one. See [the list](docs/states.md).
 
-It has been run for Utah and Colorado, and tried on Oregon, Ohio and Connecticut. **Alaska doesn't work yet.** It crosses the 180th meridian, and its 1983 zones aren't listed by county. Hawaii and the territories haven't been tried.
+It has been run for Utah and Colorado, and tried on Oregon, Ohio, Connecticut and Idaho. Florida stops until you look up the 1983 zone of Miami-Dade, which the registry still calls Dade. **Alaska doesn't work yet.** It crosses the 180th meridian, and its 1983 zones aren't listed by county. Hawaii and the territories haven't been tried.
 
 ## What it checks
 
