@@ -1,0 +1,12 @@
+[project]
+name = "flatten-your-state"
+version = "0.1.0"
+description = "How long is a mile on your state's maps? Figures and a poster from the 2022 State Plane zones."
+requires-python = ">=3.12"
+dependencies = ["geopandas", "matplotlib", "numpy", "pyproj", "rasterio", "shapely"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false

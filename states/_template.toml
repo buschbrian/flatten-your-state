@@ -1,0 +1,23 @@
+# Copy this file to states/<your-state>.toml.
+
+abbr = ""     # The NGS abbreviation, such as "CO". Run `python -m flatten states` to see them all.
+name = ""     # The full name as EPSG writes it, such as "Colorado".
+
+# The poster text. Never type a number here. Placeholders are filled from the measured figures:
+#   {system.within}  percent of the land within 1 foot per mile
+#   {system.low} {system.high}  the range in feet per mile
+#   {system.count}  number of zones     {system.cover}  percent of the state covered
+# where system is utm, spc83, state, complete or partial.
+title = ""
+finding = ""
+
+# Three to six places that help a reader find their way: name, latitude, longitude.
+cities = []
+
+# Only if `figures` stops and names a county with no 1983 zone. Give the EPSG code, and the source in a comment.
+# [spc83_counties]
+# "County name" = 26953
+
+# Add this after a person has reviewed the figures: low, high, percent within 1 foot.
+# [expected]
+# utm = [-5.2, 2.0, 17]

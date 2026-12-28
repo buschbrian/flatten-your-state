@@ -1,0 +1,497 @@
+{
+ "state": "Colorado",
+ "units": "feet per mile, map against ground; negative means the mapped mile is shorter",
+ "grid_km": 1,
+ "geoid": {
+  "heights": [
+   -13.841,
+   -15.071,
+   -12.421,
+   -21.451,
+   -19.601
+  ],
+  "mean": -16.48,
+  "model": "GEOID18"
+ },
+ "ground_feet": {
+  "low": 3352,
+  "mean": 6863,
+  "high": 13823
+ },
+ "status": "SPCS2022 is a beta design and is not in official use",
+ "checks": [
+  "36 zones match the NGS definitions and example points (worst 0.64 mm, 5e-10 in scale)",
+  "utm: covers 100.0%, 0 cells in more than one zone",
+  "spc83: covers 100.0%, 7 cells in more than one zone",
+  "state: covers 100.0%, 0 cells in more than one zone",
+  "complete: covers 100.0%, 0 cells in more than one zone",
+  "no reviewed figures to compare with yet"
+ ],
+ "sources": {
+  "ngs_layers_edited": {
+   "complete": "2026-09-21",
+   "partial": "2026-09-21",
+   "state": "2026-09-21"
+  },
+  "retrieved": "2026-12-28",
+  "sha256": {
+   "complete.geojson": "9726c7f097162414b8bb56e58e00e9a7158e25ee774589cb09678c9a8eaad181",
+   "coordinates.json": "90ed9bff3d2395f146e6533d7805e234e736193d09906372852df40abaf457a3",
+   "counties.geojson": "5659c1676ed77cacfcae17af21755c170cdd657f6013634636e1175e7eecab54",
+   "elevation.npy": "cf87ab444bab55e100758873dc13dd7b5edbe3b96276d5ad2799c58ee7ffbdff",
+   "frame.json": "011c06b7659a9111e5e46798f7c68e6101d76190818de9fae6e8f5ce446969e7",
+   "geoid.json": "37e4bda685486552807be37d02c0d8a1395e7e8837b16f49620d7963c072d4c0",
+   "lakes.geojson": "58b0f566919ed28482eb3d52ac1099c7b0d44ffc9bce88131cf409eb97d13cd9",
+   "partial.geojson": "f54773177e3d1c1bf445ce819d232ea78cc0efc79df0cbc9e5159c3e6380144c",
+   "state.geojson": "be783b226e6d342d1db7b248f3b3687ac3772e7da82ee8abdf80790a87c13149",
+   "zoneDefinitions.json": "f222dac669503c8e25eb41d477bbb129b813b894b43e7d012effb9dc00bbc06a"
+  }
+ },
+ "systems": {
+  "utm": {
+   "label": "UTM",
+   "count": 2,
+   "low": -5.5,
+   "high": 1.5,
+   "within": 25.5,
+   "cover": 100.0,
+   "projections": {},
+   "zones": [
+    {
+     "name": "UTM zone 12N",
+     "square_miles": 15596,
+     "low": -2.55,
+     "high": 1.04,
+     "within": 57.5
+    },
+    {
+     "name": "UTM zone 13N",
+     "square_miles": 88483,
+     "low": -5.5,
+     "high": 1.5,
+     "within": 19.9
+    }
+   ]
+  },
+  "spc83": {
+   "label": "State Plane 1983",
+   "count": 3,
+   "low": -3.81,
+   "high": -0.63,
+   "within": 2.9,
+   "cover": 100.0,
+   "projections": {},
+   "zones": [
+    {
+     "name": "Colorado North",
+     "square_miles": 31853,
+     "low": -3.56,
+     "high": -0.63,
+     "within": 5.3
+    },
+    {
+     "name": "Colorado Central",
+     "square_miles": 33169,
+     "low": -3.81,
+     "high": -1.08,
+     "within": 0.0
+    },
+    {
+     "name": "Colorado South",
+     "square_miles": 39057,
+     "low": -3.65,
+     "high": -0.63,
+     "within": 3.5
+    }
+   ]
+  },
+  "state": {
+   "label": "2022 statewide",
+   "count": 1,
+   "low": -3.46,
+   "high": 2.38,
+   "within": 46.3,
+   "cover": 100.0,
+   "projections": {
+    "LC1": 1
+   },
+   "zones": [
+    {
+     "name": "Colorado",
+     "square_miles": 104079,
+     "low": -3.46,
+     "high": 2.38,
+     "within": 46.3,
+     "code": "080001",
+     "projection": "Lambert conformal conic",
+     "designed_by": "NGS"
+    }
+   ]
+  },
+  "complete": {
+   "label": "2022 regional",
+   "count": 35,
+   "low": -1.9,
+   "high": 0.89,
+   "within": 99.0,
+   "cover": 100.0,
+   "projections": {
+    "LC1": 11,
+    "OMC": 5,
+    "TM": 19
+   },
+   "zones": [
+    {
+     "name": "Yampa",
+     "square_miles": 8087,
+     "low": -1.32,
+     "high": 0.41,
+     "within": 99.1,
+     "code": "081001",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Grand Valley",
+     "square_miles": 3014,
+     "low": -1.36,
+     "high": 0.14,
+     "within": 99.1,
+     "code": "081002",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Glade Park",
+     "square_miles": 527,
+     "low": -0.41,
+     "high": 0.6,
+     "within": 100.0,
+     "code": "081003",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Uncompahgre",
+     "square_miles": 1998,
+     "low": -1.41,
+     "high": 0.64,
+     "within": 97.3,
+     "code": "081004",
+     "projection": "Oblique Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Paradox",
+     "square_miles": 3129,
+     "low": -1.02,
+     "high": 0.28,
+     "within": 100.0,
+     "code": "081005",
+     "projection": "Oblique Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Four Corners",
+     "square_miles": 2527,
+     "low": -1.31,
+     "high": 0.79,
+     "within": 99.7,
+     "code": "081006",
+     "projection": "Oblique Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "San Juan",
+     "square_miles": 3057,
+     "low": -1.38,
+     "high": 0.21,
+     "within": 96.4,
+     "code": "081007",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "San Luis Valley",
+     "square_miles": 8111,
+     "low": -1.38,
+     "high": 0.88,
+     "within": 98.4,
+     "code": "081008",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Gunnison",
+     "square_miles": 5083,
+     "low": -1.42,
+     "high": 0.49,
+     "within": 95.4,
+     "code": "081009",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Montrose",
+     "square_miles": 971,
+     "low": -1.18,
+     "high": 0.08,
+     "within": 99.7,
+     "code": "081010",
+     "projection": "Oblique Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "West Elk",
+     "square_miles": 1126,
+     "low": -1.2,
+     "high": 0.35,
+     "within": 97.9,
+     "code": "081011",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Roaring Fork",
+     "square_miles": 3040,
+     "low": -1.31,
+     "high": 0.32,
+     "within": 95.0,
+     "code": "081012",
+     "projection": "Oblique Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Dillon",
+     "square_miles": 620,
+     "low": -1.11,
+     "high": 0.25,
+     "within": 99.9,
+     "code": "081013",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Eagle",
+     "square_miles": 1438,
+     "low": -1.34,
+     "high": 0.16,
+     "within": 97.0,
+     "code": "081014",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Steamboat",
+     "square_miles": 2939,
+     "low": -1.4,
+     "high": 0.89,
+     "within": 97.8,
+     "code": "081015",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "North Park",
+     "square_miles": 3857,
+     "low": -1.11,
+     "high": 0.3,
+     "within": 99.9,
+     "code": "081016",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Rocky Mountain",
+     "square_miles": 2573,
+     "low": -1.14,
+     "high": 0.45,
+     "within": 99.9,
+     "code": "081017",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Evergreen",
+     "square_miles": 295,
+     "low": -0.58,
+     "high": 0.31,
+     "within": 100.0,
+     "code": "081018",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Cheesman",
+     "square_miles": 771,
+     "low": -1.05,
+     "high": 0.11,
+     "within": 99.8,
+     "code": "081019",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "South Park",
+     "square_miles": 2893,
+     "low": -1.04,
+     "high": 0.55,
+     "within": 99.9,
+     "code": "081020",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Wet Mountain Valley",
+     "square_miles": 1258,
+     "low": -1.32,
+     "high": 0.42,
+     "within": 97.1,
+     "code": "081021",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Sangre De Cristo",
+     "square_miles": 5581,
+     "low": -1.42,
+     "high": 0.34,
+     "within": 99.6,
+     "code": "081022",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Pikes Peak",
+     "square_miles": 5039,
+     "low": -1.9,
+     "high": 0.34,
+     "within": 99.0,
+     "code": "081023",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Douglas",
+     "square_miles": 698,
+     "low": -0.8,
+     "high": 0.17,
+     "within": 100.0,
+     "code": "081024",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Elbert",
+     "square_miles": 2307,
+     "low": -0.22,
+     "high": 0.17,
+     "within": 100.0,
+     "code": "081025",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Metro Denver",
+     "square_miles": 1266,
+     "low": -0.31,
+     "high": 0.16,
+     "within": 100.0,
+     "code": "081026",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Fort Morgan",
+     "square_miles": 1955,
+     "low": -0.19,
+     "high": 0.14,
+     "within": 100.0,
+     "code": "081027",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Front Range North",
+     "square_miles": 4405,
+     "low": -0.6,
+     "high": 0.18,
+     "within": 100.0,
+     "code": "081028",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Sterling",
+     "square_miles": 3703,
+     "low": -0.31,
+     "high": 0.21,
+     "within": 100.0,
+     "code": "081029",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Washington",
+     "square_miles": 2520,
+     "low": -0.15,
+     "high": 0.15,
+     "within": 100.0,
+     "code": "081030",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Yuma",
+     "square_miles": 2370,
+     "low": -0.1,
+     "high": 0.07,
+     "within": 100.0,
+     "code": "081031",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Lincoln",
+     "square_miles": 2590,
+     "low": -0.17,
+     "high": 0.19,
+     "within": 100.0,
+     "code": "081032",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Kit Carson",
+     "square_miles": 3944,
+     "low": -0.13,
+     "high": 0.21,
+     "within": 100.0,
+     "code": "081033",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Lamar",
+     "square_miles": 7043,
+     "low": -0.26,
+     "high": 0.23,
+     "within": 100.0,
+     "code": "081034",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Baca",
+     "square_miles": 3345,
+     "low": -0.2,
+     "high": 0.25,
+     "within": 100.0,
+     "code": "081035",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    }
+   ]
+  }
+ }
+}

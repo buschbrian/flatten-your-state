@@ -1,0 +1,196 @@
+"""One poster per state, 2160 x 2700: the finest zones that cover the state, and the other systems beside them on the same colors."""
+import json
+
+import matplotlib
+matplotlib.use("Agg")
+from matplotlib import font_manager, patheffects, pyplot as plt
+from matplotlib.colors import LightSource, to_rgb
+import numpy as np
+from pyproj import Transformer
+import shapely
+
+from .settings import Stop
+from .zones import LABELS, Grid, measure, read, systems
+
+W, H, EDGE = 2160, 2700, 100
+PAPER, INK, MUTED, WATER = "#eee3d0", "#33261c", "#6b5a49", "#c9d9e2"
+BREAKS = [-4, -2, -1, -.5, .5, 1, 2, 4]
+COLORS = ["#0b4a45", "#2c7a70", "#4d9f94", "#8cc0b6", "#e6dcc8", "#dcb888", "#c18b45", "#95602a", "#573611"]
+INSTALLED = {f.name for f in font_manager.fontManager.ttflist}
+plt.rcParams.update({"font.family": [f for f in ("Arial", "Liberation Sans", "DejaVu Sans") if f in INSTALLED], "text.color": INK})
+
+
+def fill(text, figures):
+  class Shown:
+    def __init__(self, f):
+      self.f = f
+
+    def __getattr__(self, key):
+      v = self.f[key]
+      return f"{v:+.1f}".replace("-", "−") if key in ("low", "high") else str(v) if isinstance(v, int) else f"{v:.0f}" if 1 <= v <= 99 else f"{v:.1f}".removesuffix(".0")
+  try:
+    return text.format(**{k: Shown(f) for k, f in figures["systems"].items()})
+  except (KeyError, AttributeError) as problem:
+    raise Stop(f"The poster text uses {problem}, which this state does not have. Systems: {', '.join(figures['systems'])}.") from None
+
+
+def span(f):
+  return f"{f['low']:+.1f} to {f['high']:+.1f} ft per mile".replace("-", "−")
+
+
+def outlines(shapes):
+  return [np.asarray(r.coords) for g in shapes for p in shapely.get_parts(g) if p.geom_type == "Polygon" for r in (p.exterior, *p.interiors)]
+
+
+def run(s):
+  """Draw at the widest size, and again with a smaller main map if the page is too full."""
+  pictures, less = {}, 0
+  for _ in range(4):
+    over = page(s, pictures, less)
+    if over <= 0:
+      return
+    less += over
+  raise Stop("The poster text does not fit. Shorten the title or the finding.")
+
+
+def page(s, pictures, less):
+  source = s["output"] / "figures.json"
+  if not source.exists():
+    raise Stop("Run figures first.")
+  figures, folder = json.loads(source.read_text()), s["data"]
+  grid = Grid(folder)
+  outline, land, sets = systems(s, grid)
+  main = "complete" if "complete" in sets else "state"
+  others = [k for k in sets if k != main]
+  lake = shapely.unary_union([r["geometry"] for r in read(folder, "lakes", grid.crs)] or [shapely.Polygon()]).intersection(outline)
+  wet = grid.inside([lake]) == 0 if not lake.is_empty else np.zeros(land.shape, bool)
+  light = LightSource(315, 45).hillshade(np.nan_to_num(grid.z), vert_exag=6, dx=grid.cell, dy=grid.cell)
+  shade = np.clip(1 + .6 * (light - np.median(light[land])), .5, 1.1)[..., None]  # flat ground keeps the colors of the key
+  palette = np.array([to_rgb(c) for c in COLORS])
+
+  def picture(name):
+    if name in pictures:
+      return pictures[name]
+    v, _ = measure(grid, sets[name], land, figures["geoid"]["mean"], whole=name in ("utm", "spc83"))
+    rgb = np.full((*v.shape, 4), (*to_rgb(PAPER), 0.))
+    have = np.isfinite(v)
+    rgb[land, :3], rgb[land, 3] = to_rgb("#ddd0ba"), 1
+    rgb[have, :3] = palette[np.digitize(v[have], BREAKS)]
+    rgb[..., :3] = np.clip(rgb[..., :3] * shade, 0, 1)
+    rgb[wet & land, :3] = to_rgb(WATER)
+    pictures[name] = rgb
+    return rgb
+
+  fig = plt.figure(figsize=(W / 200, H / 200), dpi=200, facecolor=PAPER)
+  px = lambda size: size * 72 / 200
+  write = lambda x, y, text, size, **more: fig.text(x / W, 1 - y / H, text, size=px(size), va=more.pop("va", "top"), **more)
+
+  def fits(text, size, width, **more):
+    """Break the text into lines that fit the width."""
+    lines, line = [], ""
+    for word in text.split():
+      probe = fig.text(0, 0, f"{line} {word}".strip(), size=px(size), **more)
+      wide = probe.get_window_extent().width
+      probe.remove()
+      if wide > width and line:
+        lines, line = lines + [line], word
+      else:
+        line = f"{line} {word}".strip()
+    return lines + [line]
+
+  def paragraph(x, y, text, size, width, gap=1.4, **more):
+    keep = {k: v for k, v in more.items() if k == "weight"}
+    for line in fits(text, size, width, **keep):
+      write(x, y, line, size, **more)
+      y += size * gap
+    return y
+
+  x0, y0, x1, y1 = outline.bounds
+  aspect = (x1 - x0) / (y1 - y0)
+
+  def draw(name, x, y, width, line):
+    """Draw a system with its top left corner at x, y. The outline stands in for zones that cover everything."""
+    height = width / aspect
+    ax = fig.add_axes((x / W, 1 - (y + height) / H, width / W, height / H))
+    ax.imshow(picture(name), extent=grid.extent, interpolation="antialiased")
+    for ring in outlines(shapely.intersection(z["shape"], outline) for z in sets[name]) + outlines([outline]):
+      ax.plot(*ring.T, color=INK, lw=line, solid_joinstyle="round")
+    ax.set(xlim=(x0, x1), ylim=(y0, y1), aspect="equal")
+    ax.axis("off")
+    for artist in ax.lines:
+      artist.set_clip_on(False)
+    return ax, height
+
+  full = W - 2 * EDGE
+  y = paragraph(EDGE, 90, fill(s["title"], figures), 104, full, 1.1, weight="bold")
+  y = paragraph(EDGE, y + 22, fill(s["finding"], figures), 40, full, color=INK) + 40
+
+  tall = aspect < 1.05
+  gap = 60
+  if tall:
+    wide = min(1260, (H - y - 620) * aspect) - less * aspect
+  else:
+    small = (full - gap * (len(others) - 1)) / max(len(others), 3)
+    wide = min(full - 400, (H - y - 660 - small / aspect) * aspect) - less * aspect
+  ax, high = draw(main, EDGE, y, wide, 1.1)
+  to = Transformer.from_crs(4269, grid.crs, always_xy=True)
+  halo = [patheffects.withStroke(linewidth=2.6, foreground=PAPER)]
+  for name, lat, lon in s["cities"]:
+    cx, cy = to.transform(lon, lat)
+    right = cx < x0 + .8 * (x1 - x0)
+    ax.plot(cx, cy, "o", ms=4.5, color=INK, mec=PAPER, mew=.8, zorder=5)
+    ax.annotate(name, (cx, cy), (5 if right else -5, 0), textcoords="offset points", ha="left" if right else "right", va="center", size=px(30), weight="bold", path_effects=halo, zorder=6)
+
+  def caption(name, x, y, width, big):
+    f = figures["systems"][name]
+    y = paragraph(x, y, LABELS[name], big, width, 1.25, weight="bold")
+    y = paragraph(x, y, f"{f['count']} zone{'s' * (f['count'] > 1)}", big, width, 1.3)
+    share = f"{f['within']:.0f}" if 1 <= f["within"] <= 99 else f"{f['within']:.1f}".removesuffix(".0")
+    where = "" if f["cover"] > 99.5 else f" of the {f['cover']:.0f}% they cover"
+    y = paragraph(x, y, f"{share}% within 1 foot{where}", big, width, 1.3)
+    return paragraph(x, y, span(f), big, width, 1.3, color=MUTED)
+
+  if tall:
+    left, small = EDGE + wide + 90, (full - wide - 90 - 50) / 2
+    under = caption(main, EDGE, y + high + 30, wide, 36)
+    top, last = y, 2 * ((len(others) - 1) // 2)
+    for i in range(0, len(others), 2):
+      before = len(fig.texts)
+      bottom = max(caption(k, left + j * (small + 50), top, small, 27) for j, k in enumerate(others[i:i + 2]))
+      lines = len(fig.texts) - before
+      if i and i == last:  # the last row ends level with the main map
+        down = max(0, y + high - small / aspect - bottom - 16)
+        for word in fig.texts[-lines:]:
+          word.set_y(word.get_position()[1] - down / H)
+        bottom += down
+      for j, k in enumerate(others[i:i + 2]):
+        _, h = draw(k, left + j * (small + 50), bottom + 16, small, .45)
+      top = bottom + h + 80
+    under = max(under, top - 40)
+  else:
+    caption(main, EDGE + wide + 50, y, full - wide - 50, 32)
+    top = y + high + 70
+    bottom = max(caption(k, EDGE + i * (small + gap), top, small, 28) for i, k in enumerate(others))
+    for i, k in enumerate(others):
+      _, h = draw(k, EDGE + i * (small + gap), bottom + 16, small, .45)
+    under = bottom + 16 + h
+
+  y = max(under + 70, H - 370)
+  write(EDGE, y, "Feet a mapped mile gains or loses against a mile on the ground", 32, weight="bold")
+  each = full / len(COLORS)
+  for i, c in enumerate(COLORS):
+    fig.add_artist(plt.Rectangle(((EDGE + i * each) / W, 1 - (y + 96) / H), each / W, 42 / H, color=c, lw=0))
+  for i, b in enumerate(BREAKS):
+    write(EDGE + (i + 1) * each, y + 108, f"{b:+g}".replace("-", "−"), 28, ha="center")
+  write(EDGE, y + 108, "shorter", 28, color=MUTED)
+  write(W - EDGE, y + 108, "longer", 28, color=MUTED, ha="right")
+  credit = (f"Projection scale times elevation, on a 1 km grid. The 2022 zones are a beta design by NOAA's National Geodetic Survey and the states, and are not in official use. "
+            f"Zones: NGS, retrieved {figures['sources']['retrieved']}. Elevation: USGS 3DEP. Counties and water: U.S. Census Bureau. 1983 zones: EPSG registry. {s.get('credit', '')}")
+  end = paragraph(EDGE, y + 178, credit, 25, full, 1.45, color=MUTED)
+  if end > H - 60:
+    plt.close(fig)
+    return end - H + 61
+  fig.savefig(s["output"] / "poster.png", facecolor=PAPER)
+  plt.close(fig)
+  print("drew", s["output"] / "poster.png")
+  return 0

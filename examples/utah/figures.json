@@ -1,0 +1,1063 @@
+{
+ "state": "Utah",
+ "units": "feet per mile, map against ground; negative means the mapped mile is shorter",
+ "grid_km": 1,
+ "geoid": {
+  "heights": [
+   -17.396,
+   -20.589,
+   -17.542,
+   -20.072,
+   -11.756
+  ],
+  "mean": -17.47,
+  "model": "GEOID18"
+ },
+ "ground_feet": {
+  "low": 2203,
+  "mean": 6014,
+  "high": 12884
+ },
+ "status": "SPCS2022 is a beta design and is not in official use",
+ "checks": [
+  "91 zones match the NGS definitions and example points (worst 0.64 mm, 2e-09 in scale)",
+  "utm: covers 100.0%, 0 cells in more than one zone",
+  "spc83: covers 100.0%, 4 cells in more than one zone",
+  "state: covers 100.0%, 0 cells in more than one zone",
+  "complete: covers 100.0%, 0 cells in more than one zone",
+  "partial: covers 39.9%, 0 cells in more than one zone",
+  "5 systems match the reviewed figures"
+ ],
+ "sources": {
+  "ngs_layers_edited": {
+   "complete": "2026-09-21",
+   "partial": "2026-09-21",
+   "state": "2026-09-21"
+  },
+  "retrieved": "2026-12-28",
+  "sha256": {
+   "complete.geojson": "4608cd071245eb15193f29c186d607b6d9eeb9311f3508d689bbd6206d0de294",
+   "coordinates.json": "90ed9bff3d2395f146e6533d7805e234e736193d09906372852df40abaf457a3",
+   "counties.geojson": "7c764641b611b2fbdd610f072601d1f875751aa110ba7397fc566cdea575e9a1",
+   "elevation.npy": "94dc84a961d086ff63734a2118c2b44d3d73ab445b3c0173c0e564c75db01cb8",
+   "frame.json": "c339f8756ae69950f2037caae9286cabd69b142c36bf947e497015e18dcde6b3",
+   "geoid.json": "2ef70000ad08a326d76b0f299c10f60170c61e14ea14fdaaa48f01ee81855ea0",
+   "lakes.geojson": "a9493536cf7cfa08d5f57b9b7b2f6819995d9ed622bc902fd4002be122c86b6c",
+   "partial.geojson": "3baa6b2d46ca433c2d7fe431d2f5563555d7a8fddf15a8b5127446df0b8fbfef",
+   "state.geojson": "e0e7237c7838479cf94bb78709ad392538670f42be5fcff059ee8b6feb6bd13f",
+   "zoneDefinitions.json": "f222dac669503c8e25eb41d477bbb129b813b894b43e7d012effb9dc00bbc06a"
+  }
+ },
+ "systems": {
+  "utm": {
+   "label": "UTM",
+   "count": 2,
+   "low": -5.15,
+   "high": 1.98,
+   "within": 17.3,
+   "cover": 100.0,
+   "projections": {},
+   "zones": [
+    {
+     "name": "UTM zone 11N",
+     "square_miles": 866,
+     "low": -0.27,
+     "high": 1.98,
+     "within": 86.4
+    },
+    {
+     "name": "UTM zone 12N",
+     "square_miles": 84047,
+     "low": -5.15,
+     "high": 1.92,
+     "within": 16.6
+    }
+   ]
+  },
+  "spc83": {
+   "label": "State Plane 1983",
+   "count": 3,
+   "low": -3.39,
+   "high": -0.14,
+   "within": 9.2,
+   "cover": 100.0,
+   "projections": {},
+   "zones": [
+    {
+     "name": "Utah North",
+     "square_miles": 13519,
+     "low": -3.21,
+     "high": -0.87,
+     "within": 1.5
+    },
+    {
+     "name": "Utah Central",
+     "square_miles": 42593,
+     "low": -3.39,
+     "high": -0.14,
+     "within": 14.6
+    },
+    {
+     "name": "Utah South",
+     "square_miles": 28802,
+     "low": -3.01,
+     "high": -0.31,
+     "within": 4.9
+    }
+   ]
+  },
+  "state": {
+   "label": "2022 statewide",
+   "count": 1,
+   "low": -2.86,
+   "high": 2.33,
+   "within": 51.1,
+   "cover": 100.0,
+   "projections": {
+    "TM": 1
+   },
+   "zones": [
+    {
+     "name": "Utah",
+     "square_miles": 84913,
+     "low": -2.86,
+     "high": 2.33,
+     "within": 51.1,
+     "code": "490001",
+     "projection": "Transverse Mercator",
+     "designed_by": "NGS"
+    }
+   ]
+  },
+  "complete": {
+   "label": "2022 regional",
+   "count": 11,
+   "low": -1.8,
+   "high": 0.92,
+   "within": 97.2,
+   "cover": 100.0,
+   "projections": {
+    "TM": 6,
+    "LC1": 4,
+    "OMC": 1
+   },
+   "zones": [
+    {
+     "name": "Great Salt Lake Desert",
+     "square_miles": 12116,
+     "low": -1.41,
+     "high": 0.31,
+     "within": 99.5,
+     "code": "491001",
+     "projection": "Transverse Mercator",
+     "designed_by": "NGS"
+    },
+    {
+     "name": "Wasatch Front",
+     "square_miles": 7789,
+     "low": -1.53,
+     "high": 0.13,
+     "within": 97.8,
+     "code": "491002",
+     "projection": "Transverse Mercator",
+     "designed_by": "NGS"
+    },
+    {
+     "name": "Summit-Upper Bear River",
+     "square_miles": 3509,
+     "low": -0.93,
+     "high": 0.21,
+     "within": 100.0,
+     "code": "491003",
+     "projection": "Transverse Mercator",
+     "designed_by": "NGS"
+    },
+    {
+     "name": "Uinta",
+     "square_miles": 9300,
+     "low": -1.8,
+     "high": 0.27,
+     "within": 88.9,
+     "code": "491004",
+     "projection": "Transverse Mercator",
+     "designed_by": "NGS"
+    },
+    {
+     "name": "Sevier Desert",
+     "square_miles": 9208,
+     "low": -1.44,
+     "high": 0.41,
+     "within": 99.3,
+     "code": "491005",
+     "projection": "Lambert conformal conic",
+     "designed_by": "NGS"
+    },
+    {
+     "name": "Manti La Sal-Fishlake",
+     "square_miles": 4564,
+     "low": -1.51,
+     "high": 0.14,
+     "within": 92.4,
+     "code": "491006",
+     "projection": "Transverse Mercator",
+     "designed_by": "NGS"
+    },
+    {
+     "name": "San Rafael Swell",
+     "square_miles": 9641,
+     "low": -1.6,
+     "high": 0.49,
+     "within": 97.0,
+     "code": "491007",
+     "projection": "Transverse Mercator",
+     "designed_by": "NGS"
+    },
+    {
+     "name": "Escalante Desert",
+     "square_miles": 5884,
+     "low": -1.24,
+     "high": 0.14,
+     "within": 99.6,
+     "code": "491008",
+     "projection": "Oblique Mercator",
+     "designed_by": "NGS"
+    },
+    {
+     "name": "Escalante-San Juan North",
+     "square_miles": 12579,
+     "low": -1.53,
+     "high": 0.92,
+     "within": 97.1,
+     "code": "491009",
+     "projection": "Lambert conformal conic",
+     "designed_by": "NGS"
+    },
+    {
+     "name": "Washington",
+     "square_miles": 2434,
+     "low": -1.46,
+     "high": 0.23,
+     "within": 98.3,
+     "code": "491010",
+     "projection": "Lambert conformal conic",
+     "designed_by": "NGS"
+    },
+    {
+     "name": "Escalante-San Juan South",
+     "square_miles": 7889,
+     "low": -1.27,
+     "high": 0.4,
+     "within": 99.8,
+     "code": "491011",
+     "projection": "Lambert conformal conic",
+     "designed_by": "NGS"
+    }
+   ]
+  },
+  "partial": {
+   "label": "2022 low-distortion",
+   "count": 79,
+   "low": -1.33,
+   "high": 0.51,
+   "within": 99.8,
+   "cover": 39.9,
+   "projections": {
+    "LC1": 48,
+    "TM": 29,
+    "OMC": 2
+   },
+   "zones": [
+    {
+     "name": "Grouse Creek North",
+     "square_miles": 457,
+     "low": -0.82,
+     "high": 0.43,
+     "within": 100.0,
+     "code": "492001",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Grouse Creek South",
+     "square_miles": 68,
+     "low": -0.26,
+     "high": 0.12,
+     "within": 100.0,
+     "code": "492002",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US30 Rossette",
+     "square_miles": 674,
+     "low": -1.16,
+     "high": 0.2,
+     "within": 98.7,
+     "code": "492003",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Interstate 84 Rattlesnake Pass-Howell",
+     "square_miles": 512,
+     "low": -0.47,
+     "high": 0.2,
+     "within": 100.0,
+     "code": "492004",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "US89 Tony Grove-Franklin Basin Road",
+     "square_miles": 55,
+     "low": -0.51,
+     "high": 0.08,
+     "within": 100.0,
+     "code": "492005",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US89 Jct 243-Lake View Drive",
+     "square_miles": 55,
+     "low": -0.42,
+     "high": 0.24,
+     "within": 100.0,
+     "code": "492006",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "US30 Old Laketown Canyon-Northfork-Sage Creek",
+     "square_miles": 115,
+     "low": -0.12,
+     "high": 0.28,
+     "within": 100.0,
+     "code": "492007",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US89 Logan Canyon-Wood Camp Hollow",
+     "square_miles": 135,
+     "low": -1.03,
+     "high": 0.15,
+     "within": 99.7,
+     "code": "492008",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR101 Left Hand Fork Road-Richards Hollow",
+     "square_miles": 74,
+     "low": -0.72,
+     "high": -0.02,
+     "within": 100.0,
+     "code": "492009",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US89 Brigham City-Summit",
+     "square_miles": 102,
+     "low": -0.53,
+     "high": 0.17,
+     "within": 100.0,
+     "code": "492010",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Junction Hills-Beaver Dam",
+     "square_miles": 68,
+     "low": -0.33,
+     "high": 0.14,
+     "within": 100.0,
+     "code": "492011",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "US39 Beaver Creek-County Line",
+     "square_miles": 56,
+     "low": -0.33,
+     "high": 0.42,
+     "within": 100.0,
+     "code": "492012",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US39 Curtis Creek-Birch Creek Reservoir",
+     "square_miles": 102,
+     "low": -0.2,
+     "high": 0.15,
+     "within": 100.0,
+     "code": "492013",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Wasatch Front Benches and Canyons",
+     "square_miles": 612,
+     "low": -1.33,
+     "high": 0.1,
+     "within": 96.8,
+     "code": "492014",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR167 Trappers Loop North-South",
+     "square_miles": 46,
+     "low": -0.37,
+     "high": 0.2,
+     "within": 100.0,
+     "code": "492015",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Interstate 84 Morgan-Croydon",
+     "square_miles": 603,
+     "low": -0.92,
+     "high": 0.1,
+     "within": 100.0,
+     "code": "492016",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Interstate 80 Wendover",
+     "square_miles": 2018,
+     "low": -0.88,
+     "high": 0.11,
+     "within": 100.0,
+     "code": "492017",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Tooele-Rush-Cedar-Mountain View Corridor",
+     "square_miles": 1311,
+     "low": -1.28,
+     "high": 0.18,
+     "within": 98.3,
+     "code": "492018",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Interstate 80 Parleys Canyon Upper",
+     "square_miles": 73,
+     "low": -0.51,
+     "high": 0.16,
+     "within": 100.0,
+     "code": "492019",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Brighton-Alta",
+     "square_miles": 110,
+     "low": -0.95,
+     "high": 0.25,
+     "within": 100.0,
+     "code": "492020",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Interstate 80 Park City-Silver Creek-US40",
+     "square_miles": 132,
+     "low": -0.36,
+     "high": 0.16,
+     "within": 100.0,
+     "code": "492021",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR150 Samak-Soapstone Basin Road",
+     "square_miles": 259,
+     "low": -0.7,
+     "high": 0.09,
+     "within": 100.0,
+     "code": "492022",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR150 Lost Creek Lake-Bald Mountain Pass",
+     "square_miles": 77,
+     "low": -0.32,
+     "high": 0.41,
+     "within": 100.0,
+     "code": "492023",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR150 Spring Canyon-Lost Creek Lake",
+     "square_miles": 80,
+     "low": -0.39,
+     "high": 0.22,
+     "within": 100.0,
+     "code": "492024",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR150 North Slope",
+     "square_miles": 219,
+     "low": -0.57,
+     "high": 0.13,
+     "within": 100.0,
+     "code": "492025",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR150 Mirror Lake",
+     "square_miles": 105,
+     "low": -0.38,
+     "high": 0.51,
+     "within": 100.0,
+     "code": "492026",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Flaming Gorge",
+     "square_miles": 146,
+     "low": -0.29,
+     "high": 0.16,
+     "within": 100.0,
+     "code": "492027",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Browns Park Road",
+     "square_miles": 85,
+     "low": -0.54,
+     "high": 0.1,
+     "within": 100.0,
+     "code": "492028",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US191 Limestone Road-US44",
+     "square_miles": 276,
+     "low": -0.58,
+     "high": 0.36,
+     "within": 100.0,
+     "code": "492029",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US191 Canyon Rim-Limestone Road",
+     "square_miles": 292,
+     "low": -0.65,
+     "high": 0.24,
+     "within": 100.0,
+     "code": "492030",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Diamond Mountain Plateau",
+     "square_miles": 280,
+     "low": -0.32,
+     "high": 0.43,
+     "within": 100.0,
+     "code": "492031",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR87 Mountain Home",
+     "square_miles": 455,
+     "low": -0.58,
+     "high": 0.18,
+     "within": 100.0,
+     "code": "492032",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR121 Whiterocks",
+     "square_miles": 434,
+     "low": -0.63,
+     "high": 0.16,
+     "within": 100.0,
+     "code": "492033",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US191 Stein Draw-Canyon Rim",
+     "square_miles": 92,
+     "low": -0.36,
+     "high": 0.14,
+     "within": 100.0,
+     "code": "492034",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US40 Strawberry Reservoir",
+     "square_miles": 317,
+     "low": -0.61,
+     "high": 0.17,
+     "within": 100.0,
+     "code": "492035",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US191 Grass Hollow-Right Fork-Indian Hollow",
+     "square_miles": 305,
+     "low": -0.46,
+     "high": 0.15,
+     "within": 100.0,
+     "code": "492036",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US40 Vernal-State Line",
+     "square_miles": 880,
+     "low": -0.7,
+     "high": 0.11,
+     "within": 100.0,
+     "code": "492037",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "US89 Fairview-Hilltop",
+     "square_miles": 213,
+     "low": -0.67,
+     "high": 0.21,
+     "within": 100.0,
+     "code": "492038",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "US6 Soldier Summit-SR96",
+     "square_miles": 181,
+     "low": -0.46,
+     "high": 0.1,
+     "within": 100.0,
+     "code": "492039",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US6 Price Canyon-US191",
+     "square_miles": 51,
+     "low": -0.55,
+     "high": 0.14,
+     "within": 100.0,
+     "code": "492040",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US191 Emma Park-Bad Lands Cliffs",
+     "square_miles": 123,
+     "low": -0.2,
+     "high": 0.23,
+     "within": 100.0,
+     "code": "492041",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US6 Wellington-Woodside",
+     "square_miles": 839,
+     "low": -0.6,
+     "high": 0.12,
+     "within": 100.0,
+     "code": "492042",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US6 King Cove-State Line",
+     "square_miles": 617,
+     "low": -0.63,
+     "high": 0.16,
+     "within": 100.0,
+     "code": "492043",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "US50 Salina-Scipio",
+     "square_miles": 237,
+     "low": -0.84,
+     "high": 0.22,
+     "within": 100.0,
+     "code": "492044",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR10 Moore-Huntington",
+     "square_miles": 1470,
+     "low": -0.81,
+     "high": 0.46,
+     "within": 100.0,
+     "code": "492045",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Interstate 70 Gooseberry Road-Summit",
+     "square_miles": 147,
+     "low": -0.46,
+     "high": 0.16,
+     "within": 100.0,
+     "code": "492046",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Interstate 70 San Rafael Swell",
+     "square_miles": 275,
+     "low": -0.18,
+     "high": 0.31,
+     "within": 100.0,
+     "code": "492047",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Interstate 70 Floy-State Line",
+     "square_miles": 1288,
+     "low": -0.66,
+     "high": 0.13,
+     "within": 100.0,
+     "code": "492048",
+     "projection": "Oblique Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Great Salt Lake Ecosystem",
+     "square_miles": 3788,
+     "low": -0.74,
+     "high": 0.1,
+     "within": 100.0,
+     "code": "492049",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "Interstate 70 Cove Fort-Clear Creek Road",
+     "square_miles": 85,
+     "low": -0.72,
+     "high": 0.17,
+     "within": 100.0,
+     "code": "492050",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR24 Plateau Valley",
+     "square_miles": 310,
+     "low": -0.42,
+     "high": 0.35,
+     "within": 100.0,
+     "code": "492051",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR24 Fish Lake",
+     "square_miles": 344,
+     "low": -0.59,
+     "high": 0.39,
+     "within": 100.0,
+     "code": "492052",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Interstate 70 Summit-Last Chance Road",
+     "square_miles": 131,
+     "low": -0.65,
+     "high": 0.17,
+     "within": 100.0,
+     "code": "492053",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR24 Caineville",
+     "square_miles": 378,
+     "low": -0.36,
+     "high": 0.31,
+     "within": 100.0,
+     "code": "492054",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US89 Spry-Thompsonville",
+     "square_miles": 1135,
+     "low": -1.27,
+     "high": 0.1,
+     "within": 98.6,
+     "code": "492055",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR24 Loa-Bicknell",
+     "square_miles": 279,
+     "low": -0.93,
+     "high": 0.19,
+     "within": 100.0,
+     "code": "492056",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR24 Notom",
+     "square_miles": 234,
+     "low": -0.36,
+     "high": 0.08,
+     "within": 100.0,
+     "code": "492057",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR24 Hanksville",
+     "square_miles": 386,
+     "low": -0.33,
+     "high": 0.07,
+     "within": 100.0,
+     "code": "492058",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR12 Carcass Creek-Grover",
+     "square_miles": 209,
+     "low": -0.73,
+     "high": 0.19,
+     "within": 100.0,
+     "code": "492059",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR12 Boulder-Roundup Flat Summit",
+     "square_miles": 238,
+     "low": -0.43,
+     "high": 0.37,
+     "within": 100.0,
+     "code": "492060",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US46 La Sal",
+     "square_miles": 89,
+     "low": -0.59,
+     "high": 0.19,
+     "within": 100.0,
+     "code": "492061",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "US46 Old La Sal",
+     "square_miles": 63,
+     "low": -0.41,
+     "high": 0.19,
+     "within": 100.0,
+     "code": "492062",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR18 Pine Valley",
+     "square_miles": 325,
+     "low": -0.69,
+     "high": 0.27,
+     "within": 100.0,
+     "code": "492063",
+     "projection": "Transverse Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR18 Santa Clara-Veyo",
+     "square_miles": 108,
+     "low": -0.33,
+     "high": 0.24,
+     "within": 100.0,
+     "code": "492064",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR9 Virgin-Zion",
+     "square_miles": 223,
+     "low": -0.55,
+     "high": 0.4,
+     "within": 100.0,
+     "code": "492065",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR9 Zion-Mount Carmel",
+     "square_miles": 175,
+     "low": -0.31,
+     "high": 0.4,
+     "within": 100.0,
+     "code": "492066",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US89 Mount Carmel Jct-Long Valley Jct",
+     "square_miles": 285,
+     "low": -0.49,
+     "high": 0.33,
+     "within": 100.0,
+     "code": "492067",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US63 Bryce Canyon National Park",
+     "square_miles": 490,
+     "low": -0.43,
+     "high": 0.39,
+     "within": 100.0,
+     "code": "492068",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR12 Dry Creek-Henrieville Creek",
+     "square_miles": 333,
+     "low": -0.44,
+     "high": 0.18,
+     "within": 100.0,
+     "code": "492069",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR12 Roundup Flat Summit-Happy Valley Road",
+     "square_miles": 125,
+     "low": -0.55,
+     "high": 0.36,
+     "within": 100.0,
+     "code": "492070",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR12 Paria Hollow-Lincoln Flat",
+     "square_miles": 78,
+     "low": -0.39,
+     "high": 0.19,
+     "within": 100.0,
+     "code": "492071",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "Glen Canyon National Recreation Area",
+     "square_miles": 4763,
+     "low": -0.99,
+     "high": 0.21,
+     "within": 100.0,
+     "code": "492072",
+     "projection": "Oblique Mercator",
+     "designed_by": "State"
+    },
+    {
+     "name": "US491 Monticello-State Line",
+     "square_miles": 593,
+     "low": -0.68,
+     "high": 0.34,
+     "within": 100.0,
+     "code": "492073",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US191 Blanding-SR95",
+     "square_miles": 97,
+     "low": -0.13,
+     "high": 0.1,
+     "within": 100.0,
+     "code": "492074",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US89 Telegraph Flats",
+     "square_miles": 298,
+     "low": -0.46,
+     "high": 0.18,
+     "within": 100.0,
+     "code": "492075",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US89 Big Water-Rimrocks",
+     "square_miles": 154,
+     "low": -0.46,
+     "high": 0.23,
+     "within": 100.0,
+     "code": "492076",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "US163 Monument Pass",
+     "square_miles": 119,
+     "low": -0.14,
+     "high": 0.15,
+     "within": 100.0,
+     "code": "492077",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR162 US163-Bluff-Aneth",
+     "square_miles": 651,
+     "low": -0.33,
+     "high": 0.09,
+     "within": 100.0,
+     "code": "492078",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    },
+    {
+     "name": "SR59 Hurricane-Hildale",
+     "square_miles": 238,
+     "low": -0.64,
+     "high": 0.28,
+     "within": 100.0,
+     "code": "492079",
+     "projection": "Lambert conformal conic",
+     "designed_by": "State"
+    }
+   ]
+  }
+ }
+}

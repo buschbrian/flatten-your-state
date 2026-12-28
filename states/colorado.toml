@@ -1,0 +1,9 @@
+abbr = "CO"
+name = "Colorado"
+title = "How long is a mile in Colorado?"
+finding = "In State Plane 1983, a mapped mile is within a foot of the ground mile on {spc83.within}% of Colorado. In the {complete.count} regional zones of the draft 2022 system, it is {complete.within}%."
+cities = [["Denver", 39.7392, -104.9903], ["Grand Junction", 39.0639, -108.5506], ["Durango", 37.2753, -107.8801], ["Pueblo", 38.2544, -104.6091], ["Sterling", 40.6255, -103.2077], ["Craig", 40.5152, -107.5465]]
+
+[spc83_counties]
+# Broomfield became a county in 2001. C.R.S. 38-52-101 does not name it (2025 text). stateplane.org lists it as north, zone 0501.
+"Broomfield" = 26953
