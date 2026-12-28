@@ -9,6 +9,7 @@ import numpy as np
 from pyproj import Transformer
 import shapely
 
+from . import check
 from .settings import Stop
 from .zones import LABELS, Grid, measure, read, systems
 
@@ -61,8 +62,10 @@ def run(s):
 def page(s, pictures, less):
   source = s["output"] / "figures.json"
   if not source.exists():
-    raise Stop("Run figures first.")
+    raise Stop("There are no checked figures. Run figures first.")
   figures, folder = json.loads(source.read_text()), s["data"]
+  if figures["sources"] != check.untouched(folder):
+    raise Stop("The data is newer than the figures. Run figures again.")
   grid = Grid(folder)
   outline, land, sets = systems(s, grid)
   main = "complete" if "complete" in sets else "state"
@@ -185,7 +188,9 @@ def page(s, pictures, less):
     write(EDGE + (i + 1) * each, y + 108, f"{b:+g}".replace("-", "−"), 28, ha="center")
   write(EDGE, y + 108, "shorter", 28, color=MUTED)
   write(W - EDGE, y + 108, "longer", 28, color=MUTED, ha="right")
-  credit = (f"Projection scale times elevation, on a 1 km grid. The 2022 zones are a beta design by NOAA's National Geodetic Survey and the states, and are not in official use. "
+  by = {z.get("designed_by") for f in figures["systems"].values() for z in f["zones"]}
+  designers = "NOAA's National Geodetic Survey" + (f" and the State of {s['name']}" if "State" in by else "")
+  credit = (f"Projection scale times elevation, on a 1 km grid. The 2022 zones are a beta design by {designers}, and are not in official use. "
             f"Zones: NGS, retrieved {figures['sources']['retrieved']}. Elevation: USGS 3DEP. Counties and water: U.S. Census Bureau. 1983 zones: EPSG registry. {s.get('credit', '')}")
   end = paragraph(EDGE, y + 178, credit, 25, full, 1.45, color=MUTED)
   if end > H - 60:

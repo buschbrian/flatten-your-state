@@ -51,7 +51,8 @@ class Grid:
     z = np.load(folder / "elevation.npy")
     self.crs, self.west, self.north, self.cell = g["crs"], g["west"], g["north"], g["cell"] * step
     self.rows, self.cols = g["rows"] // step, g["cols"] // step
-    blocks = np.where(z > -500, z, np.nan)[:self.rows * step, :self.cols * step].reshape(self.rows, step, self.cols, step)
+    middle = slice(step // 4, step - step // 4)  # a 1 km cell takes the 500 m of ground at its center, close to the Utah posters
+    blocks = np.where(z > -500, z, np.nan)[:self.rows * step, :self.cols * step].reshape(self.rows, step, self.cols, step)[:, middle, :, middle]
     known = np.isfinite(blocks).sum((1, 3))
     self.z = np.where(known > 0, np.nansum(blocks, (1, 3)) / np.maximum(known, 1), np.nan)
     self.transform = from_origin(self.west, self.north, self.cell, self.cell)

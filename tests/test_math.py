@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from flatten.check import degrees
+from flatten.check import degrees, expected, untouched
 from flatten.settings import Stop, load
 from flatten.zones import per_mile, plane_1983, projection
 
@@ -42,3 +42,15 @@ def test_typed_numbers_in_the_text_stop(tmp_path, monkeypatch):
   with pytest.raises(Stop, match="typed numbers"):
     load("a")
   assert load("b")["name"] == "Colorado"
+
+
+def test_a_changed_download_stops(tmp_path):
+  (tmp_path / "a.json").write_text("1")
+  (tmp_path / "sources.json").write_text('{"sha256": {"a.json": "0"}}')
+  with pytest.raises(Stop, match="Changed since the download: a.json"):
+    untouched(tmp_path)
+
+
+def test_expected_figures_for_a_missing_system_stop():
+  with pytest.raises(Stop, match="partial"):
+    expected({"expected": {"partial": [0, 0, 0]}}, {"utm": {}})

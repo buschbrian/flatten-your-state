@@ -1,6 +1,6 @@
 # Flatten your state
 
-A mile on a map is rarely a mile on the ground. The projection stretches it and the height of the land shrinks it. The National Geodetic Survey (NGS) has drafted new State Plane zones, SPCS2022, that fit the ground more closely. This cookbook measures the difference for a state and draws a poster.
+A mile on a map is rarely a mile on the ground. The projection stretches it and the height of the land shrinks it. The National Geodetic Survey (NGS) has drafted new State Plane zones, SPCS2022, that fit the ground more closely. They are a beta design and are not in official use. This cookbook measures the difference for a state and draws a poster.
 
 It is written so that you can hand it to a coding agent. The agent fills in a short settings file, a script does the math, and the script stops when something doesn't add up.
 
@@ -33,6 +33,7 @@ It has been run for Utah and Colorado, and tried on Oregon, Ohio, Connecticut an
 
 The run stops unless:
 
+- the downloaded files are unchanged,
 - the zones and their parameters match the NGS definitions,
 - the projections land within 2 mm of the NGS example point in every zone,
 - the statewide and regional zones cover the whole state, with almost no overlap,
@@ -55,7 +56,7 @@ The run stops unless:
 ## Limits
 
 - SPCS2022 is a beta design. It isn't in official use, and NGS can still change it.
-- The figures are on a 1 km grid with averaged elevation, so the highest peaks and deepest canyons go a little beyond the ranges shown.
+- The figures are on a 1 km grid with elevation averaged over 500 m, so the highest peaks and deepest canyons go a little beyond the ranges shown.
 - One geoid height stands for the whole state. That changes the result by about 0.01 foot per mile or less in most states.
 - The comparison uses only projections and height. It ignores the shift between NAD 83 and the new reference frames.
 - This is for explaining maps, not for survey work.

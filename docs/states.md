@@ -1,6 +1,6 @@
 # Zones in each state
 
-From NGS on 2026-12-28, made with `uv run python -m flatten states`. Run it again for today's list. The zones are a beta design. Every state also has one statewide zone.
+From NGS on 2026-12-28, made with `uv run python -m flatten states`. Run it again for today's list. The zones are a beta design and are not in official use. Every state also has one statewide zone.
 
 | State | abbr | Regional (whole state) | Low-distortion (parts) | Designed by |
 |---|---|---|---|---|

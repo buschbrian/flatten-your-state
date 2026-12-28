@@ -1,4 +1,6 @@
 # The control. Its figures were published in November 2026, before this repository, from separate code.
+# That code sampled the ground at 400 m and this samples it at 500 m, so an extreme can differ by 0.1.
+# It also used UTM zone 12N for the whole state. Here a strip of the west desert falls in zone 11N, where it belongs.
 abbr = "UT"
 name = "Utah"
 title = "How long is a mile in Utah?"

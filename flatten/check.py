@@ -1,4 +1,5 @@
 """Checks that stop the run. Nothing is written unless all of them pass."""
+import hashlib
 import json
 import re
 
@@ -15,6 +16,18 @@ def number(text):
 def degrees(text):
   d, m, sec, side = re.fullmatch(r"(\d+)°(\d+)'(?:([\d.]+)\")?([NSEW])", text.replace(" ", "")).groups()
   return (int(d) + int(m) / 60 + float(sec or 0) / 3600) * (-1 if side in "SW" else 1)
+
+
+def untouched(folder):
+  """The downloads are still the files that were fetched."""
+  record = folder / "sources.json"
+  if not record.exists():
+    raise Stop("Run fetch first.")
+  sources = json.loads(record.read_text())
+  changed = [n for n, digest in sources["sha256"].items() if not (folder / n).exists() or hashlib.sha256((folder / n).read_bytes()).hexdigest() != digest]
+  if changed:
+    raise Stop(f"Changed since the download: {', '.join(changed)}. Run fetch with --refresh.")
+  return sources
 
 
 def published(folder, sets):
@@ -55,11 +68,13 @@ def expected(s, figures):
   """The figures a person has already reviewed for this state, if there are any."""
   if not s.get("expected"):
     return "no reviewed figures to compare with yet"
+  if set(s["expected"]) != set(figures):
+    raise Stop(f"[expected] lists {', '.join(s['expected'])}, and the state has {', '.join(figures)}.")
   wrong = []
   for name, (low, high, within) in s["expected"].items():
     f = figures[name]
     if abs(f["low"] - low) > .11 or abs(f["high"] - high) > .11 or abs(f["within"] - within) > .6:
       wrong.append(f"{name} is {f['low']}, {f['high']}, {f['within']}% and was {low}, {high}, {within}%")
-  if wrong or set(s["expected"]) != set(figures):
-    raise Stop("The figures moved from the reviewed ones. " + "; ".join(wrong) + f" Systems now: {', '.join(figures)}.")
+  if wrong:
+    raise Stop("The figures moved from the reviewed ones. " + "; ".join(wrong) + ".")
   return f"{len(figures)} systems match the reviewed figures"

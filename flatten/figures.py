@@ -9,7 +9,9 @@ from .zones import KINDS, LABELS, Grid, measure, systems
 
 
 def run(s):
-  folder = s["data"]
+  folder, target = s["data"], s["output"] / "figures.json"
+  target.unlink(missing_ok=True)  # so that a poster can't be drawn after a failed check
+  sources = check.untouched(folder)
   geoid = json.loads((folder / "geoid.json").read_text())
   grid = Grid(folder, 4)
   outline, land, sets = systems(s, grid)
@@ -33,9 +35,9 @@ def run(s):
   notes.append(check.expected(s, out))
   ground = grid.z[land] / .3048
   result = dict(state=s["name"], units="feet per mile, map against ground; negative means the mapped mile is shorter", grid_km=1, geoid=geoid, ground_feet=dict(low=round(float(ground.min())), mean=round(float(ground.mean())), high=round(float(ground.max()))),
-                status="SPCS2022 is a beta design and is not in official use", checks=notes, sources=json.loads((folder / "sources.json").read_text()), systems=out)
+                status="SPCS2022 is a beta design and is not in official use", checks=notes, sources=sources, systems=out)
   s["output"].mkdir(parents=True, exist_ok=True)
-  (s["output"] / "figures.json").write_text(json.dumps(result, indent=1) + "\n")
+  target.write_text(json.dumps(result, indent=1) + "\n")
   for n in notes:
     print("passed ", n)
   print(f"\n{'':22}{'zones':>6}{'low':>8}{'high':>8}{'within 1 ft':>13}{'of state':>10}")

@@ -19,6 +19,8 @@ def load(name):
   if missing:
     raise Stop(f"{path.name} is missing: {', '.join(missing)}")
   for key in ("title", "finding"):
+    if "{{" in s[key] or "}}" in s[key]:
+      raise Stop(f"{path.name}: {key} has doubled braces. Use single braces for a placeholder.")
     typed = [d for d in re.findall(r"\d[\d.,]*", re.sub(r"\{[^}]*\}", "", s[key])) if d.strip(".,") not in ("1983", "2022")]
     if typed:
       raise Stop(f"{path.name}: {key} has typed numbers {typed}. Use a placeholder such as {{spc83.within}}, so the text always matches the data.")
