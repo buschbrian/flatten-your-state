@@ -44,13 +44,13 @@ The run stops unless:
 - the downloaded files are unchanged,
 - the zones and their parameters match the NGS definitions,
 - the projections land within 2 mm of the NGS example point in every zone,
-- there is elevation for the whole state,
+- there is elevation for the whole state, within 150 m of the height NGS gives at each example point,
 - the regional zones cover the whole state, with almost no overlap,
 - every county arrived and has a 1983 zone,
 - the zones, the counties and the settings are for the same state,
 - the figures match the ones a person has reviewed, if there are any,
 - the poster's figures are the ones the data gives at that moment,
-- no number in the poster text was typed by hand.
+- no digits in the poster text were typed by hand.
 
 ## Where the data comes from
 

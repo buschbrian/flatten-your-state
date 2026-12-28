@@ -16,6 +16,8 @@ def compute(s):
   outline, land, sets = systems(s, grid)
   check.one_state(s, sets, read(folder, "counties", grid.crs))
   notes, out = [check.published(folder, sets), check.ground(grid.z, land)], {}
+  g, codes = json.loads((folder / "frame.json").read_text()), {z["code"] for k in ("state", "complete", "partial") for z in sets.get(k, [])}
+  notes.append(check.heights(folder, g["crs"], g["west"], g["north"], g["cell"], np.load(folder / "elevation.npy"), geoid["mean"], codes))
   land &= np.isfinite(grid.z)
   for name, zones in sets.items():
     v, at = measure(grid, zones, land, geoid["mean"], whole=name in ("utm", "spc83"))

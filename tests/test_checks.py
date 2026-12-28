@@ -7,7 +7,7 @@ import pytest
 import shapely
 
 from flatten import check, fetch, poster, zones
-from flatten.settings import Stop, load, text
+from flatten.settings import Stop, clear, load, text
 
 
 def test_a_hole_in_the_elevation_stops():
@@ -149,3 +149,32 @@ def test_a_county_put_in_a_zone_far_away_stops():
   s = dict(name="Colorado", spc83_counties={"Broomfield": 26955})
   with pytest.raises(Stop, match="outside that zone"):
     zones.plane_1983(s, [broomfield])
+
+
+def test_wrong_elevation_stops(tmp_path):
+  point = {"Zone code": "080001", "Longitude west (deg)": "-105", "Latitude (deg)": "39", "Ellipsoid height (m)": "1,600"}
+  (tmp_path / "coordinates.json").write_text(json.dumps([point]))
+  run = lambda z: check.heights(tmp_path, 4269, -106, 40, 1, np.full((3, 3), z), -17, {"080001"})
+  assert "within 3 m" in run(1620.)
+  for wrong in (0., 1620 * .3048, np.nan):
+    with pytest.raises(Stop, match="example points"):
+      run(wrong)
+
+
+def test_a_settings_error_leaves_no_poster(tmp_path, monkeypatch):
+  monkeypatch.setattr("flatten.settings.ROOT", tmp_path)
+  out = tmp_path / "output" / "co"
+  out.mkdir(parents=True)
+  (out / "poster.png").write_text("old")
+  clear("co")
+  assert not any(out.iterdir())
+
+
+def test_unknown_settings_and_numbers_in_city_names_stop(tmp_path, monkeypatch):
+  monkeypatch.setattr("flatten.settings.ROOT", tmp_path)
+  (tmp_path / "states").mkdir()
+  good = 'abbr = "CO"\nname = "Colorado"\ntitle = "A"\nfinding = "B"\n'
+  for more, problem in [('cities = [["Denver", 39.7, -105.0]]\n[Expected]\nutm = [0]', "Expected"), ('cities = [["99% good", 39.7, -105.0]]', "each city")]:
+    (tmp_path / "states/co.toml").write_text(good + more, encoding="utf-8")
+    with pytest.raises(Stop, match=problem):
+      load("co")

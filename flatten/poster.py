@@ -149,6 +149,9 @@ def page(s, figures, pictures, less):
   for ring in outlines([lake]):
     ax.plot(*ring.T, color=SHORE, lw=.5)
   to = Transformer.from_crs(4269, grid.crs, always_xy=True)
+  outside = [c[0] for c in s["cities"] if not outline.buffer(5000).contains(shapely.Point(to.transform(c[2], c[1])))]
+  if outside:
+    raise Stop(f"Not in {s['name']}: {', '.join(outside)}. Each city is a name, a latitude and a longitude.")
   halo = [patheffects.withStroke(linewidth=2.6, foreground=PAPER)]
   for name, lat, lon in s["cities"]:
     cx, cy = to.transform(lon, lat)

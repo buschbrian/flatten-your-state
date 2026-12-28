@@ -19,10 +19,10 @@ A line that starts with `STOPPED` is a check doing its job. Never loosen a check
 
 | It says | Do this |
 |---|---|
-| No 1983 zone for a county | Find the county's zone in state law or an NGS list. Add it to `[spc83_counties]`, with the source in a comment. If sources disagree, ask. |
+| No 1983 zone for a county | Find the county's zone in state law or an NGS list. Add it to `[spc83_counties]`, with the source in a comment. If sources disagree, ask. The code only checks that the county is in the right part of the state, so show the person your source. |
 | A county is divided between two 1983 zones | Never put the whole county in one zone. The state needs new code. Say so before you write it. |
 | The download failed | Nothing was lost. Try once more. If it fails again, tell the person which service it was. |
-| There is elevation for only part of the state, or part of it is far from any zone | A download is incomplete. Run `fetch <state> --refresh` once. If it stops again, tell the person. |
+| There is elevation for only part of the state, it is far from the NGS heights, or part of it is far from any zone | A download is incomplete. Run `fetch <state> --refresh` once. If it stops again, tell the person. |
 | The data is for something else, or `figures.json` does not match | Check `abbr` and `name`. Then run `fetch <state> --refresh` or `figures <state>`, as it says. |
 | Zones differ from the NGS definitions, or miss the example points | NGS may be in the middle of an update. Run `fetch <state> --refresh` once. If it stops again, tell the person. |
 | The figures moved from the reviewed ones | Say which ones and by how much. NGS may have changed the design. A person decides whether to accept the new figures. If it is Utah, the new state can wait until then. |
@@ -32,7 +32,7 @@ A line that starts with `STOPPED` is a check doing its job. Never loosen a check
 ## What you may say
 
 - SPCS2022 is a **beta design and is not in official use**. Don't call it a draft or final. Never give an adoption date or say that a state "is switching".
-- Take every number from `figures.json`. Don't type numbers into the settings.
+- Take every number from `figures.json`. Don't type numbers into the settings, or spell them out as words.
 - The figures compare a mapped mile with a mile on the ground. They are not survey accuracy, and nobody should use them for survey work.
 - `designed_by` is `State` or `NGS`. Credit the right one, and don't guess at why a zone has its shape.
 - Low-distortion zones cover only parts of a state. Always give `cover` with their figures.

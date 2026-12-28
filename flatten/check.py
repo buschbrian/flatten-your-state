@@ -4,6 +4,7 @@ import json
 import re
 
 import numpy as np
+from pyproj import Transformer
 
 from .fetch import LAYOUT
 from .settings import Stop
@@ -48,6 +49,17 @@ def ground(z, land):
   if share < .999:
     raise Stop(f"There is elevation for only {share:.1%} of the state. Run fetch with --refresh.")
   return f"elevation covers {share:.2%} of the state"
+
+
+def heights(folder, crs, west, north, cell, z, geoid, codes):
+  """The elevation against the height NGS gives at the example point of each zone. 150 m would move a mile by 0.12 ft."""
+  points = [p for p in json.loads((folder / "coordinates.json").read_text()) if p["Zone code"] in codes]
+  x, y = Transformer.from_crs(4269, crs, always_xy=True).transform([number(p["Longitude west (deg)"]) for p in points], [number(p["Latitude (deg)"]) for p in points])
+  ours = z[((north - np.array(y)) // cell).astype(int), ((np.array(x) - west) // cell).astype(int)] + geoid
+  gap = np.abs(ours - [number(p["Ellipsoid height (m)"]) for p in points])
+  if not (gap < 150).all():
+    raise Stop(f"The elevation is up to {np.nanmax(gap):.0f} m from the heights NGS gives at its example points. Run fetch with --refresh.")
+  return f"elevation is within {gap.max():.0f} m of NGS at {len(points)} example points"
 
 
 def published(folder, sets):

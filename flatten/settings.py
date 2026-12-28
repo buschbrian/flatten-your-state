@@ -4,6 +4,7 @@ import re
 import tomllib
 
 ROOT = Path(__file__).parents[1]
+NAME = r"[a-z0-9][a-z0-9_-]*"
 PLACEHOLDER = r"\{(utm|spc83|state|complete|partial)\.(within|low|high|count|cover)\}"
 
 
@@ -24,8 +25,18 @@ def text(where, words):
     raise Stop(f"{where} gives a low-distortion figure without saying how much of the state those zones cover. Add {{partial.cover}}.")
 
 
+KEYS = {"abbr", "name", "title", "finding", "cities", "credit", "spc83_counties", "expected"}
+
+
+def clear(name, files=("figures.json", "poster.png")):
+  """Remove earlier results before anything can stop, so that a poster never outlives the settings it came from."""
+  if re.fullmatch(NAME, name):
+    for old in files:
+      (ROOT / "output" / name / old).unlink(missing_ok=True)
+
+
 def load(name):
-  if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
+  if not re.fullmatch(NAME, name):
     raise Stop(f"'{name}' is not a state file name. Use the name of a file in states/, such as colorado.")
   path = ROOT / "states" / f"{name}.toml"
   if not path.exists():
@@ -34,6 +45,11 @@ def load(name):
   missing = [k for k in ("abbr", "name", "title", "finding", "cities") if not s.get(k)]
   if missing:
     raise Stop(f"{path.name} is missing: {', '.join(missing)}")
+  if unknown := set(s) - KEYS:
+    raise Stop(f"{path.name} has settings this code does not know: {', '.join(sorted(unknown))}")
+  for city in s["cities"]:
+    if len(city) != 3 or re.search(r"\d", city[0]):
+      raise Stop(f"{path.name}: each city is a name, a latitude and a longitude. This one is not: {city}")
   for key in ("title", "finding", "credit"):
     text(f"{path.name}: {key}", s.get(key, ""))
   s["id"], s["data"], s["output"] = name, ROOT / "data" / name, ROOT / "output" / name

@@ -1,7 +1,7 @@
 """python -m flatten all colorado"""
 import sys
 
-from .settings import Stop, load
+from .settings import Stop, clear, load
 
 USE = """usage: python -m flatten COMMAND STATE
 
@@ -18,7 +18,12 @@ def main(args):
     return inventory.run()
   if len(args) < 2 or args[0] not in ("fetch", "figures", "poster", "all"):
     sys.exit(USE)
-  s, command = load(args[1]), args[0]
+  command = args[0]
+  if command in ("figures", "all") or "--refresh" in args:
+    clear(args[1])
+  if command == "poster":
+    clear(args[1], ["poster.png"])
+  s = load(args[1])
   from . import fetch, figures, poster
   if command in ("fetch", "all"):
     fetch.run(s, "--refresh" in args)

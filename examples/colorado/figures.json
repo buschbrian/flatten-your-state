@@ -19,6 +19,7 @@
  "checks": [
   "36 zones match the NGS definitions and example points (worst 0.64 mm, 5e-10 in scale)",
   "elevation covers 100.00% of the state",
+  "elevation is within 69 m of NGS at 36 example points",
   "utm: covers 100.0%, 0 cells in more than one zone",
   "spc83: covers 100.0%, 7 cells in more than one zone",
   "state: covers 100.0%, 0 cells in more than one zone",
