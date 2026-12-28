@@ -3,15 +3,11 @@
  "units": "feet per mile, map against ground; negative means the mapped mile is shorter",
  "grid_km": 1,
  "geoid": {
-  "heights": [
-   -13.841,
-   -15.071,
-   -12.421,
-   -21.451,
-   -19.601
-  ],
-  "mean": -16.48,
-  "model": "GEOID18"
+  "grid": "us_noaa_g2018u0.tif",
+  "high": -11.32,
+  "low": -23.18,
+  "mean": -17.14,
+  "points": 100
  },
  "ground_feet": {
   "low": 3340,
@@ -40,7 +36,7 @@
    "counties.geojson": "5659c1676ed77cacfcae17af21755c170cdd657f6013634636e1175e7eecab54",
    "elevation.npy": "cf87ab444bab55e100758873dc13dd7b5edbe3b96276d5ad2799c58ee7ffbdff",
    "frame.json": "011c06b7659a9111e5e46798f7c68e6101d76190818de9fae6e8f5ce446969e7",
-   "geoid.json": "37e4bda685486552807be37d02c0d8a1395e7e8837b16f49620d7963c072d4c0",
+   "geoid.json": "4e53e26c30d5f61552daaf47c88a8445e429fb854233d8727d4150e2a836b6f4",
    "lakes.geojson": "58b0f566919ed28482eb3d52ac1099c7b0d44ffc9bce88131cf409eb97d13cd9",
    "partial.geojson": "f54773177e3d1c1bf445ce819d232ea78cc0efc79df0cbc9e5159c3e6380144c",
    "state.geojson": "be783b226e6d342d1db7b248f3b3687ac3772e7da82ee8abdf80790a87c13149",
@@ -53,7 +49,7 @@
    "count": 2,
    "low": -5.52,
    "high": 1.5,
-   "within": 25.5,
+   "within": 25.6,
    "cover": 100.0,
    "projections": {},
    "zones": [
@@ -226,7 +222,7 @@
      "square_miles": 5083,
      "low": -1.47,
      "high": 0.54,
-     "within": 95.0,
+     "within": 95.1,
      "code": "081009",
      "projection": "Lambert conformal conic",
      "designed_by": "State"
@@ -314,7 +310,7 @@
     {
      "name": "Evergreen",
      "square_miles": 295,
-     "low": -0.59,
+     "low": -0.58,
      "high": 0.34,
      "within": 100.0,
      "code": "081018",
@@ -345,8 +341,8 @@
      "name": "Wet Mountain Valley",
      "square_miles": 1258,
      "low": -1.36,
-     "high": 0.42,
-     "within": 97.1,
+     "high": 0.43,
+     "within": 97.2,
      "code": "081021",
      "projection": "Lambert conformal conic",
      "designed_by": "State"
@@ -374,7 +370,7 @@
     {
      "name": "Douglas",
      "square_miles": 698,
-     "low": -0.8,
+     "low": -0.79,
      "high": 0.17,
      "within": 100.0,
      "code": "081024",
@@ -415,7 +411,7 @@
      "name": "Front Range North",
      "square_miles": 4405,
      "low": -0.63,
-     "high": 0.18,
+     "high": 0.19,
      "within": 100.0,
      "code": "081028",
      "projection": "Transverse Mercator",
@@ -434,7 +430,7 @@
     {
      "name": "Washington",
      "square_miles": 2520,
-     "low": -0.15,
+     "low": -0.14,
      "high": 0.15,
      "within": 100.0,
      "code": "081030",

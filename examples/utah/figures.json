@@ -3,15 +3,11 @@
  "units": "feet per mile, map against ground; negative means the mapped mile is shorter",
  "grid_km": 1,
  "geoid": {
-  "heights": [
-   -17.396,
-   -20.589,
-   -17.542,
-   -20.072,
-   -11.756
-  ],
-  "mean": -17.47,
-  "model": "GEOID18"
+  "grid": "us_noaa_g2018u0.tif",
+  "high": -12.69,
+  "low": -23.16,
+  "mean": -18.46,
+  "points": 92
  },
  "ground_feet": {
   "low": 2193,
@@ -41,7 +37,7 @@
    "counties.geojson": "7c764641b611b2fbdd610f072601d1f875751aa110ba7397fc566cdea575e9a1",
    "elevation.npy": "94dc84a961d086ff63734a2118c2b44d3d73ab445b3c0173c0e564c75db01cb8",
    "frame.json": "c339f8756ae69950f2037caae9286cabd69b142c36bf947e497015e18dcde6b3",
-   "geoid.json": "2ef70000ad08a326d76b0f299c10f60170c61e14ea14fdaaa48f01ee81855ea0",
+   "geoid.json": "dd47951d8211d0c071b31aea3b6b2fe3ea4546985f9e653c699d0d8e64dfb96d",
    "lakes.geojson": "a9493536cf7cfa08d5f57b9b7b2f6819995d9ed622bc902fd4002be122c86b6c",
    "partial.geojson": "3baa6b2d46ca433c2d7fe431d2f5563555d7a8fddf15a8b5127446df0b8fbfef",
    "state.geojson": "e0e7237c7838479cf94bb78709ad392538670f42be5fcff059ee8b6feb6bd13f",
@@ -63,7 +59,7 @@
      "square_miles": 866,
      "low": -0.31,
      "high": 1.98,
-     "within": 86.4
+     "within": 86.2
     },
     {
      "name": "UTM zone 12N",
@@ -79,7 +75,7 @@
    "count": 3,
    "low": -3.4,
    "high": -0.13,
-   "within": 9.2,
+   "within": 9.3,
    "cover": 100.0,
    "projections": {},
    "zones": [
@@ -102,7 +98,7 @@
      "square_miles": 28802,
      "low": -3.02,
      "high": -0.31,
-     "within": 4.9
+     "within": 5.0
     }
    ]
   },
@@ -133,7 +129,7 @@
    "label": "2022 regional",
    "count": 11,
    "low": -1.86,
-   "high": 0.92,
+   "high": 0.93,
    "within": 97.1,
    "cover": 100.0,
    "projections": {
@@ -165,7 +161,7 @@
     {
      "name": "Summit-Upper Bear River",
      "square_miles": 3509,
-     "low": -0.96,
+     "low": -0.95,
      "high": 0.21,
      "within": 100.0,
      "code": "491003",
@@ -197,7 +193,7 @@
      "square_miles": 4564,
      "low": -1.53,
      "high": 0.14,
-     "within": 92.3,
+     "within": 92.4,
      "code": "491006",
      "projection": "Transverse Mercator",
      "designed_by": "NGS"
@@ -206,7 +202,7 @@
      "name": "San Rafael Swell",
      "square_miles": 9641,
      "low": -1.65,
-     "high": 0.48,
+     "high": 0.49,
      "within": 96.9,
      "code": "491007",
      "projection": "Transverse Mercator",
@@ -226,7 +222,7 @@
      "name": "Escalante-San Juan North",
      "square_miles": 12579,
      "low": -1.59,
-     "high": 0.92,
+     "high": 0.93,
      "within": 97.0,
      "code": "491009",
      "projection": "Lambert conformal conic",
@@ -236,7 +232,7 @@
      "name": "Washington",
      "square_miles": 2434,
      "low": -1.49,
-     "high": 0.23,
+     "high": 0.24,
      "within": 98.2,
      "code": "491010",
      "projection": "Lambert conformal conic",
@@ -258,7 +254,7 @@
    "label": "2022 low-distortion",
    "count": 79,
    "low": -1.37,
-   "high": 0.55,
+   "high": 0.56,
    "within": 99.8,
    "cover": 39.9,
    "projections": {
@@ -290,7 +286,7 @@
     {
      "name": "US30 Rossette",
      "square_miles": 674,
-     "low": -1.17,
+     "low": -1.16,
      "high": 0.21,
      "within": 98.7,
      "code": "492003",
@@ -300,7 +296,7 @@
     {
      "name": "Interstate 84 Rattlesnake Pass-Howell",
      "square_miles": 512,
-     "low": -0.48,
+     "low": -0.47,
      "high": 0.2,
      "within": 100.0,
      "code": "492004",
@@ -390,7 +386,7 @@
     {
      "name": "US39 Curtis Creek-Birch Creek Reservoir",
      "square_miles": 102,
-     "low": -0.2,
+     "low": -0.19,
      "high": 0.17,
      "within": 100.0,
      "code": "492013",
@@ -402,7 +398,7 @@
      "square_miles": 612,
      "low": -1.37,
      "high": 0.1,
-     "within": 96.3,
+     "within": 96.5,
      "code": "492014",
      "projection": "Transverse Mercator",
      "designed_by": "State"
@@ -461,7 +457,7 @@
      "name": "Brighton-Alta",
      "square_miles": 110,
      "low": -0.99,
-     "high": 0.22,
+     "high": 0.23,
      "within": 100.0,
      "code": "492020",
      "projection": "Transverse Mercator",
@@ -521,7 +517,7 @@
      "name": "SR150 Mirror Lake",
      "square_miles": 105,
      "low": -0.44,
-     "high": 0.55,
+     "high": 0.56,
      "within": 100.0,
      "code": "492026",
      "projection": "Lambert conformal conic",
@@ -561,7 +557,7 @@
      "name": "US191 Canyon Rim-Limestone Road",
      "square_miles": 292,
      "low": -0.68,
-     "high": 0.23,
+     "high": 0.24,
      "within": 100.0,
      "code": "492030",
      "projection": "Lambert conformal conic",
@@ -810,7 +806,7 @@
     {
      "name": "US89 Spry-Thompsonville",
      "square_miles": 1135,
-     "low": -1.32,
+     "low": -1.31,
      "high": 0.11,
      "within": 98.6,
      "code": "492055",
@@ -891,7 +887,7 @@
      "name": "SR18 Pine Valley",
      "square_miles": 325,
      "low": -0.73,
-     "high": 0.27,
+     "high": 0.28,
      "within": 100.0,
      "code": "492063",
      "projection": "Transverse Mercator",

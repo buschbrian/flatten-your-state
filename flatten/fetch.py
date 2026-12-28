@@ -18,7 +18,8 @@ from .settings import Stop
 
 NGS = "https://services2.arcgis.com/C8EMgrsFcRFL6LrL/arcgis/rest/services/Alpha_SPCS2022_{}_Zones_Feature_Layer_View/FeatureServer/0"
 NGS_TABLES = "https://beta.ngs.noaa.gov/SPCS/json_data/"
-GEOID = "https://geodesy.noaa.gov/api/geoid/ght?"
+GEOID = "/vsicurl/https://cdn.proj.org/"
+GEOIDS = ["us_noaa_g2018u0.tif", "us_noaa_g2018p0.tif", "us_noaa_g2012bh0.tif"]  # the 48 states, Puerto Rico, Hawaii
 CENSUS = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/"
 DEM = "/vsicurl/https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/USGS_Seamless_DEM_1.vrt"
 SETS = {"state": "Statewide", "complete": "Multizone_Complete", "partial": "Multizone_Partial"}
@@ -77,11 +78,21 @@ def elevation(folder, g):
 
 
 def geoid(folder, shape):
-  """The mean geoid height at five points inside the state. One value is enough: 6 m changes a mile by 0.005 ft."""
+  """The mean geoid height at points inside the state. One value is enough: 6 m changes a mile by 0.005 ft.
+
+  This reads the grid file, whose longitudes run east from Greenwich. The NGS web service can answer with another caller's height when requests overlap.
+  """
   w, s, e, n = shape.bounds
-  spots = [shape.representative_point()] + [p for x in (.25, .75) for y in (.25, .75) if shape.contains(p := shapely.Point(w + x * (e - w), s + y * (n - s)))]
-  answers = [json.loads(get(GEOID + urllib.parse.urlencode(dict(lat=round(p.y, 4), lon=round(p.x, 4))))) for p in spots]
-  write(folder, "geoid.json", dict(model=answers[0]["geoidModel"], heights=[a["geoidHeight"] for a in answers], mean=round(float(np.mean([a["geoidHeight"] for a in answers])), 2)))
+  spots = [p for x in np.linspace(w, e, 12)[1:-1] for y in np.linspace(s, n, 12)[1:-1] if shape.contains(p := shapely.Point(x, y))] or [shape.representative_point()]
+  for name in GEOIDS:
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"), rasterio.open(GEOID + name) as grid:
+      if shapely.box(*grid.bounds).contains(shapely.box(w + 360, s, e + 360, n)):
+        heights = [float(v[0]) for v in grid.sample([(p.x + 360, p.y) for p in spots])]
+        if not all(-60 < h < 40 and h != grid.nodata for h in heights):
+          raise Stop(f"{name} has no geoid height for part of the state.")
+        write(folder, "geoid.json", dict(grid=name, points=len(heights), low=round(min(heights), 2), high=round(max(heights), 2), mean=round(float(np.mean(heights)), 2)))
+        return
+  raise Stop("No geoid grid covers this state.")
 
 
 def lakes(folder, shape):

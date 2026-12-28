@@ -190,7 +190,7 @@ def page(s, pictures, less):
   write(W - EDGE, y + 108, "longer", 28, color=MUTED, ha="right")
   by = {z.get("designed_by") for f in figures["systems"].values() for z in f["zones"]}
   designers = "NOAA's National Geodetic Survey" + (f" and the State of {s['name']}" if "State" in by else "")
-  credit = (f"Projection scale times elevation, on a 1 km grid. The 2022 zones are a beta design by {designers}, and are not in official use. "
+  credit = (f"Projection scale times elevation. Figures are from a 1 km grid. The 2022 zones are a beta design by {designers}, and are not in official use. "
             f"Zones: NGS, retrieved {figures['sources']['retrieved']}. Elevation: USGS 3DEP. Counties and water: U.S. Census Bureau. 1983 zones: EPSG registry. {s.get('credit', '')}")
   end = paragraph(EDGE, y + 178, credit, 25, full, 1.45, color=MUTED)
   if end > H - 60:

@@ -49,7 +49,7 @@ The run stops unless:
 | 1983 zones | County lists in the EPSG registry, which comes with PROJ |
 | Elevation | USGS 3D Elevation Program, 1 arc-second |
 | Counties and water | U.S. Census Bureau TIGERweb |
-| Geoid height | NGS geoid service |
+| Geoid height | NGS GEOID18 grid, from the PROJ data site |
 
 `figures.json` records the date and a checksum of each download.
 

@@ -10,7 +10,8 @@ from .zones import KINDS, LABELS, Grid, measure, systems
 
 def run(s):
   folder, target = s["data"], s["output"] / "figures.json"
-  target.unlink(missing_ok=True)  # so that a poster can't be drawn after a failed check
+  for old in (target, s["output"] / "poster.png"):  # so that nothing stale is left after a failed check
+    old.unlink(missing_ok=True)
   sources = check.untouched(folder)
   geoid = json.loads((folder / "geoid.json").read_text())
   grid = Grid(folder, 4)
