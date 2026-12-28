@@ -178,3 +178,11 @@ def test_unknown_settings_and_numbers_in_city_names_stop(tmp_path, monkeypatch):
     (tmp_path / "states/co.toml").write_text(good + more, encoding="utf-8")
     with pytest.raises(Stop, match=problem):
       load("co")
+
+
+def test_a_typing_error_in_the_settings_stops(tmp_path, monkeypatch):
+  monkeypatch.setattr("flatten.settings.ROOT", tmp_path)
+  (tmp_path / "states").mkdir()
+  (tmp_path / "states/co.toml").write_text('abbr = = "CO"')
+  with pytest.raises(Stop, match="co.toml can't be read.*line 1"):
+    load("co")

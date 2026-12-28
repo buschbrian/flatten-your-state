@@ -41,7 +41,10 @@ def load(name):
   path = ROOT / "states" / f"{name}.toml"
   if not path.exists():
     raise Stop(f"No settings at {path}. Copy states/_template.toml to start.")
-  s = tomllib.loads(path.read_text(encoding="utf-8"))
+  try:
+    s = tomllib.loads(path.read_text(encoding="utf-8"))
+  except ValueError as problem:
+    raise Stop(f"{path.name} can't be read: {problem}") from None
   missing = [k for k in ("abbr", "name", "title", "finding", "cities") if not s.get(k)]
   if missing:
     raise Stop(f"{path.name} is missing: {', '.join(missing)}")
